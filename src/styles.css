@@ -424,9 +424,28 @@ body:not(.dark-theme) .theme-icon-dark {
     color: var(--input-focus) !important;
 }
 
-/* Materialize select styling */
+/* Materialize select - hide original select, show styled version */
 .input-field select {
-    display: block !important;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 100%;
+}
+
+.input-field .select-wrapper {
+    position: relative;
+}
+
+/* Ensure the dropdown arrow is visible */
+.input-field .select-wrapper::after {
+    content: '\25BC';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 10px;
+    color: var(--text-secondary);
 }
 
 /* ============================================
