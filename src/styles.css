@@ -465,9 +465,27 @@ body.dark-theme .input-field .select-wrapper span.caret {
 }
 
 /* Style select dropdown options */
+.dropdown-content {
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--card-border);
+}
+
 .dropdown-content li > a,
 .dropdown-content li > span {
     color: var(--select-text) !important;
+}
+
+.dropdown-content li:hover {
+    background-color: var(--bg-tertiary) !important;
+}
+
+.dropdown-content li.selected {
+    background-color: var(--navbar-bg) !important;
+}
+
+body.dark-theme .dropdown-content {
+    background-color: var(--card-bg) !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Hide duplicate native select arrow */
