@@ -48,7 +48,7 @@ export class FiltersManager {
         row.className = 'filter-row';
         
         const operatorHTML = isFirstFilter ? '' : `
-            <select class="operator-select">
+            <select class="form-select form-select-sm operator-select">
                 <option value="AND">AND</option>
                 <option value="OR">OR</option>
                 <option value="NOT">NOT</option>
