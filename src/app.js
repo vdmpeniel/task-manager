@@ -26,6 +26,7 @@ export class TaskManagerApp {
         this.renderTasks();
         this.initializeDefaultPriorities();
         this.updateFilterButtonState();
+        this.renderKanbanBoard();
     }
 
     initializeDefaultCategories() {
@@ -70,6 +71,7 @@ export class TaskManagerApp {
         document.getElementById('category-form').addEventListener('submit', (e) => this.saveCategory(e));
         
         document.getElementById('add-task-btn').addEventListener('click', () => this.openTaskModal());
+        document.getElementById('add-task-btn-kanban').addEventListener('click', () => this.openTaskModal());
         document.getElementById('task-form').addEventListener('submit', (e) => this.saveTask(e));
         
         const addFilterBtn = document.getElementById('add-filter-btn');
@@ -202,7 +204,7 @@ export class TaskManagerApp {
             modalTitle.innerHTML = '<i class="fa-solid fa-tasks me-2"></i>Agregar Tarea';
             taskNameInput.value = '';
             taskDescriptionInput.value = '';
-            taskStatusSelect.value = 'todo';
+            taskStatusSelect.value = 'backlog';
             taskDueDateInput.value = '';
             taskCategorySelect.value = '';
             taskPrioritySelect.value = '';
@@ -254,6 +256,7 @@ export class TaskManagerApp {
         StorageManager.saveTasks(this.tasks);
         this.applyFilters();
         this.renderTasks();
+        this.renderKanbanBoard();
         bootstrap.Modal.getInstance(document.getElementById('task-modal')).hide();
     }
     
@@ -264,6 +267,7 @@ export class TaskManagerApp {
                 this.tasks = this.tasks.filter(task => task.id !== taskId);
                 StorageManager.saveTasks(this.tasks);
                 this.renderTasks();
+                this.renderKanbanBoard();
             },
             'Eliminar'
         );
@@ -328,8 +332,10 @@ export class TaskManagerApp {
             // Status badge
             const statusText = this.getStatusText(task.status);
             const statusBadgeClass = {
-                'todo': 'bg-secondary',
+                'backlog': 'bg-secondary',
+                'todo': 'bg-primary',
                 'in-progress': 'bg-warning text-dark',
+                'review': 'bg-info',
                 'done': 'bg-success'
             }[task.status] || 'bg-secondary';
             
@@ -381,6 +387,155 @@ export class TaskManagerApp {
         this.updateFilterButtonState();
     }
 
+    renderKanbanBoard() {
+        const kanbanBoard = document.getElementById('kanban-board');
+        if (!kanbanBoard) return;
+
+        const columns = [
+            { id: 'backlog', title: 'Backlog / Pendientes' },
+            { id: 'todo', title: 'Por hacer' },
+            { id: 'in-progress', title: 'En progreso' },
+            { id: 'review', title: 'En revisión' },
+            { id: 'done', title: 'Terminado' }
+        ];
+
+        kanbanBoard.innerHTML = columns.map(column => {
+            const columnTasks = this.tasks.filter(task => task.status === column.id);
+            const tasksHtml = columnTasks.map(task => this.renderKanbanCard(task)).join('');
+
+            return `
+                <div class="kanban-column" data-status="${column.id}">
+                    <div class="kanban-column-header">
+                        <h6 class="mb-0">${column.title}</h6>
+                        <span class="badge bg-secondary">${columnTasks.length}</span>
+                    </div>
+                    <div class="kanban-column-content"
+                         ondragover="app.onDragOver(event)"
+                         ondrop="app.onDrop(event, '${column.id}')">
+                        ${tasksHtml || '<p class="text-muted small text-center mt-2">Sin tareas</p>'}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    renderKanbanCard(task) {
+        const priority = this.priorities.find(p => p.id === task.priorityId);
+        const priorityValue = priority ? priority.value : 'Sin asignar';
+
+        const priorityBadgeClass = {
+            'Urgente': 'bg-danger',
+            'Importante': 'bg-warning text-dark',
+            'Deseable': 'bg-primary',
+            'Puede Esperar': 'bg-success'
+        }[priorityValue] || 'bg-secondary';
+
+        let overdueClass = '';
+        let dueDateHtml = '';
+        if (task.dueDate) {
+            const dueDate = new Date(task.dueDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const options = { month: 'short', day: 'numeric' };
+            const formattedDate = dueDate.toLocaleDateString(undefined, options);
+
+            if (dueDate < today && task.status !== 'done') {
+                overdueClass = 'kanban-card-overdue';
+                dueDateHtml = `<small class="text-danger"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+            } else {
+                dueDateHtml = `<small class="text-muted"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+            }
+        }
+
+        return `
+            <div class="kanban-card ${overdueClass}"
+                 draggable="true"
+                 ondragstart="app.onDragStart(event, '${task.id}')"
+                 ondragend="app.onDragEnd(event)"
+                 onclick="app.openTaskDetailsModal('${task.id}')">
+                <div class="kanban-card-title">${task.name}</div>
+                ${task.description ? `<div class="kanban-card-desc">${task.description}</div>` : ''}
+                <div class="kanban-card-footer">
+                    <span class="badge ${priorityBadgeClass}">${priorityValue}</span>
+                    ${dueDateHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    onDragStart(event, taskId) {
+        event.dataTransfer.setData('text/plain', taskId);
+        event.target.classList.add('kanban-card-dragging');
+    }
+
+    onDragOver(event) {
+        event.preventDefault();
+        event.currentTarget.classList.add('kanban-column-dragover');
+    }
+
+    onDrop(event, newStatus) {
+        event.preventDefault();
+        event.currentTarget.classList.remove('kanban-column-dragover');
+
+        const taskId = event.dataTransfer.getData('text/plain');
+        const task = this.tasks.find(t => t.id === taskId);
+
+        if (task && task.status !== newStatus) {
+            task.status = newStatus;
+            StorageManager.saveTasks(this.tasks);
+            this.renderKanbanBoard();
+            this.renderTasks();
+        }
+    }
+
+    onDragEnd(event) {
+        event.target.classList.remove('kanban-card-dragging');
+        document.querySelectorAll('.kanban-column-dragover').forEach(el => {
+            el.classList.remove('kanban-column-dragover');
+        });
+    }
+
+    openTaskDetailsModal(taskId) {
+        const task = this.tasks.find(t => t.id === taskId);
+        if (!task) return;
+
+        const category = this.categories.find(cat => cat.id === task.categoryId);
+        const priority = this.priorities.find(p => p.id === task.priorityId);
+
+        document.getElementById('task-details-name').textContent = task.name;
+        document.getElementById('task-details-description').textContent = task.description || 'Sin descripción';
+        document.getElementById('task-details-status').textContent = this.getStatusText(task.status);
+        document.getElementById('task-details-category').textContent = category ? category.name : 'Sin categoría';
+        document.getElementById('task-details-priority').textContent = priority ? priority.value : 'Sin asignar';
+
+        let dueDateText = 'Sin fecha límite';
+        if (task.dueDate) {
+            const dueDate = new Date(task.dueDate);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            dueDateText = dueDate.toLocaleDateString(undefined, options);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (dueDate < today && task.status !== 'done') {
+                dueDateText += ' (Vencida)';
+                document.getElementById('task-details-due-date').classList.add('text-danger');
+            } else {
+                document.getElementById('task-details-due-date').classList.remove('text-danger');
+            }
+        }
+        document.getElementById('task-details-due-date').textContent = dueDateText;
+
+        const editBtn = document.getElementById('task-details-edit-btn');
+        editBtn.onclick = () => {
+            bootstrap.Modal.getInstance(document.getElementById('task-details-modal')).hide();
+            setTimeout(() => this.openTaskModal(taskId), 150);
+        };
+
+        const modal = new bootstrap.Modal(document.getElementById('task-details-modal'));
+        modal.show();
+    }
+
     populateCategoryDropdown(dropdownElement) {
         if (!dropdownElement) return;
         
@@ -419,12 +574,16 @@ export class TaskManagerApp {
     
     getStatusText(status) {
         switch (status) {
+            case 'backlog':
+                return 'Backlog / Pendientes';
             case 'todo':
-                return 'Sin hacer';
+                return 'Por hacer';
             case 'in-progress':
                 return 'En progreso';
+            case 'review':
+                return 'En revisión';
             case 'done':
-                return 'Terminada';
+                return 'Terminado';
             default:
                 return status;
         }

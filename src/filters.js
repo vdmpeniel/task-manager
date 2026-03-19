@@ -12,9 +12,11 @@ export class FiltersManager {
                 return this.app.categories.map(cat => ({ id: cat.id, label: cat.name }));
             case 'status':
                 return [
-                    { id: 'todo', label: 'Sin hacer' },
+                    { id: 'backlog', label: 'Backlog / Pendientes' },
+                    { id: 'todo', label: 'Por hacer' },
                     { id: 'in-progress', label: 'En progreso' },
-                    { id: 'done', label: 'Terminada' }
+                    { id: 'review', label: 'En revisión' },
+                    { id: 'done', label: 'Terminado' }
                 ];
             case 'priority':
                 return this.app.priorities.map(pri => ({ id: pri.id, label: pri.value }));

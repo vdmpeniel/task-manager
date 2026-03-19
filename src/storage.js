@@ -49,7 +49,7 @@ export class Task {
         this.id = id || Date.now().toString();
         this.name = name;
         this.description = description || '';
-        this.status = status || 'todo';
+        this.status = status || 'backlog';
         this.dueDate = dueDate || '';
         this.categoryId = categoryId || '';
         this.priorityId = priorityId || '';

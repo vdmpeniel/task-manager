@@ -29,57 +29,89 @@
 
     <!-- Main Content -->
     <main class="container-fluid py-4">
-        <div class="row">
-            <!-- Categories Sidebar -->
-            <div class="col-12 col-md-3 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title d-flex align-items-center">
-                            <i class="fa-solid fa-folder me-2"></i>Categorías
-                        </h5>
-                        <div id="categories-list"></div>
-                        <button id="add-category-btn" class="btn btn-primary w-100 mt-3">
-                            <i class="fa-solid fa-plus me-2"></i>Agregar Categoría
-                        </button>
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs mb-3" id="mainTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-tareas">
+                    <i class="fa-solid fa-list me-2"></i>Tareas
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-kanban">
+                    <i class="fa-solid fa-columns me-2"></i>Kanban
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Tareas Tab -->
+            <div class="tab-pane fade show active" id="tab-tareas">
+                <div class="row">
+                    <!-- Categories Sidebar -->
+                    <div class="col-12 col-md-3 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title d-flex align-items-center">
+                                    <i class="fa-solid fa-folder me-2"></i>Categorías
+                                </h5>
+                                <div id="categories-list"></div>
+                                <button id="add-category-btn" class="btn btn-primary w-100 mt-3">
+                                    <i class="fa-solid fa-plus me-2"></i>Agregar Categoría
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Section -->
+                    <div class="col-12 col-md-9">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title d-flex align-items-center justify-content-between">
+                                    <span><i class="fa-solid fa-tasks me-2"></i>Tareas</span>
+                                    <button id="toggle-filters-btn" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa-solid fa-filter me-1"></i>Filtrado
+                                    </button>
+                                </h5>
+
+                                <!-- Filters Panel -->
+                                <div id="filters-panel" class="card mb-3" style="display: none;">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="mb-0"><i class="fa-solid fa-filter me-2"></i>Filtros Activos</h6>
+                                            <button id="add-filter-btn" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fa-solid fa-plus me-1"></i>Añadir Filtro
+                                            </button>
+                                        </div>
+                                        <div id="filter-rows-container"></div>
+                                        <div class="d-flex justify-content-end mt-3">
+                                            <button id="apply-filters-btn" class="btn btn-primary" disabled>
+                                                <i class="fa-solid fa-search me-1"></i>Filtrar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="tasks-list"></div>
+
+                                <button id="add-task-btn" class="btn btn-success w-100 mt-3">
+                                    <i class="fa-solid fa-plus me-2"></i>Agregar Tarea
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tasks Section -->
-            <div class="col-12 col-md-9">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title d-flex align-items-center justify-content-between">
-                            <span><i class="fa-solid fa-tasks me-2"></i>Tareas</span>
-                            <button id="toggle-filters-btn" class="btn btn-sm btn-outline-secondary">
-                                <i class="fa-solid fa-filter me-1"></i>Filtrado
-                            </button>
-                        </h5>
-
-                        <!-- Filters Panel -->
-                        <div id="filters-panel" class="card mb-3" style="display: none;">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h6 class="mb-0"><i class="fa-solid fa-filter me-2"></i>Filtros Activos</h6>
-                                    <button id="add-filter-btn" class="btn btn-sm btn-outline-secondary">
-                                        <i class="fa-solid fa-plus me-1"></i>Añadir Filtro
-                                    </button>
-                                </div>
-                                <div id="filter-rows-container"></div>
-                                <div class="d-flex justify-content-end mt-3">
-                                    <button id="apply-filters-btn" class="btn btn-primary" disabled>
-                                        <i class="fa-solid fa-search me-1"></i>Filtrar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="tasks-list"></div>
-
-                        <button id="add-task-btn" class="btn btn-success w-100 mt-3">
-                            <i class="fa-solid fa-plus me-2"></i>Agregar Tarea
-                        </button>
-                    </div>
+            <!-- Kanban Tab -->
+            <div class="tab-pane fade" id="tab-kanban">
+                <div id="kanban-board" class="kanban-board">
+                    <!-- Kanban columns will be rendered here by JavaScript -->
+                </div>
+                <div class="text-end mt-3">
+                    <button id="add-task-btn-kanban" class="btn btn-success">
+                        <i class="fa-solid fa-plus me-2"></i>Agregar Tarea
+                    </button>
                 </div>
             </div>
         </div>
@@ -130,9 +162,11 @@
                             <div class="col-md-4 mb-3">
                                 <label for="task-status" class="form-label">Estado:</label>
                                 <select class="form-select" id="task-status">
-                                    <option value="todo">Sin hacer</option>
+                                    <option value="backlog">Backlog / Pendientes</option>
+                                    <option value="todo">Por hacer</option>
                                     <option value="in-progress">En progreso</option>
-                                    <option value="done">Terminada</option>
+                                    <option value="review">En revisión</option>
+                                    <option value="done">Terminado</option>
                                 </select>
                             </div>
                         </div>
@@ -158,6 +192,51 @@
                             <i class="fa-solid fa-save me-2"></i>Guardar Tarea
                         </button>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Details Modal -->
+    <div class="modal fade" id="task-details-modal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-info-circle me-2"></i>Detalles de Tarea
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="task-details-row">
+                        <div class="task-details-label">Nombre:</div>
+                        <div class="task-details-value" id="task-details-name"></div>
+                    </div>
+                    <div class="task-details-row">
+                        <div class="task-details-label">Descripción:</div>
+                        <div class="task-details-value" id="task-details-description"></div>
+                    </div>
+                    <div class="task-details-row">
+                        <div class="task-details-label">Estado:</div>
+                        <div class="task-details-value" id="task-details-status"></div>
+                    </div>
+                    <div class="task-details-row">
+                        <div class="task-details-label">Categoría:</div>
+                        <div class="task-details-value" id="task-details-category"></div>
+                    </div>
+                    <div class="task-details-row">
+                        <div class="task-details-label">Prioridad:</div>
+                        <div class="task-details-value" id="task-details-priority"></div>
+                    </div>
+                    <div class="task-details-row">
+                        <div class="task-details-label">Fecha límite:</div>
+                        <div class="task-details-value" id="task-details-due-date"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="task-details-edit-btn">
+                        <i class="fa-solid fa-pen me-2"></i>Editar
+                    </button>
                 </div>
             </div>
         </div>

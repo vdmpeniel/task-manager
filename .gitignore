@@ -9,6 +9,7 @@ build/
 # JavaScript/Node
 node_modules/
 dist/
+.vite/
 
 # IDE
 .vscode/
