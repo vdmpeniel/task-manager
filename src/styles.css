@@ -468,12 +468,10 @@ body.dark-theme .input-field .select-wrapper span.caret {
 .dropdown-content {
     background-color: var(--card-bg) !important;
     border: 1px solid var(--card-border);
-    position: absolute !important;
-    top: 100% !important;
-    left: 0 !important;
-    transform: none !important;
+    position: fixed !important;
     margin-top: 4px;
     max-height: 300px !important;
+    z-index: 9999 !important;
 }
 
 .dropdown-content li > a,
