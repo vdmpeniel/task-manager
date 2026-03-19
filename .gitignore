@@ -1,12 +1,26 @@
+# Python
 venv/
 .venv/
 __pycache__/
 *.pyc
-.DS_Store
+*.egg-info/
+build/
+
+# JavaScript/Node
+node_modules/
+dist/
+
+# IDE
 .vscode/
 .idea/
-*.egg-info/
-dist/
-build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups
 *.backup
 backup_*/
+
+# Test files
+test.js

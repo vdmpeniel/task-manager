@@ -1,0 +1,25 @@
+{
+  "name": "task-manager",
+  "version": "1.0.0",
+  "description": "Una aplicación web para gestionar tareas organizadas por categorías, construida con Python Flask y almacenamiento local del navegador (localStorage).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vdmpeniel/task-manager.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/vdmpeniel/task-manager/issues"
+  },
+  "homepage": "https://github.com/vdmpeniel/task-manager#readme",
+  "devDependencies": {
+    "vite": "^8.0.1"
+  }
+}

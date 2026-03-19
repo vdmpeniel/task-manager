@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestor de Tareas Categóricas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <div class="container">
@@ -33,12 +32,10 @@
             <section class="tasks-section">
                 <h2>Tareas</h2>
                 <div class="filters-container">
-                    <!-- Botón para mostrar/ocultar filtros -->
                     <button id="toggle-filters-btn" class="funnel-btn">
                         <i class="fa-solid fa-filter"></i> Filtrado
                     </button>
                     
-                    <!-- Panel de filtros (oculto por defecto) -->
                     <div id="filters-panel" class="filters-panel">
                         <div class="filters-header">
                             <h3>Filtros Activos</h3>
@@ -74,49 +71,49 @@
         </div>
     </div>
     
-            <div id="task-modal" class="modal">
-                <div class="modal-content">
-                    <span class="close">&times;</span>
-                    <h2 id="task-modal-title">Agregar Tarea</h2>
-                    <form id="task-form">
-                        <input type="hidden" id="task-id">
-                        <label for="task-name">Nombre:</label>
-                        <input type="text" id="task-name" required>
-                        <label for="task-description">Descripción:</label>
-                        <textarea id="task-description"></textarea>
-                        <label for="task-status">Estado:</label>
-                        <select id="task-status">
-                            <option value="todo">Sin hacer</option>
-                            <option value="in-progress">En progreso</option>
-                            <option value="done">Terminada</option>
-                        </select>
-                        <label for="task-priority">Prioridad:</label>
-                        <select id="task-priority">
-                            <!-- Las opciones se llenarán dinámicamente -->
-                        </select>
-                        <label for="task-due-date">Fecha límite:</label>
-                        <input type="date" id="task-due-date">
-                        <label for="task-category">Categoría:</label>
-                        <select id="task-category">
-                            <!-- Las opciones se llenarán dinámicamente -->
-                        </select>
-                        <button type="submit">Guardar Tarea</button>
-                    </form>
-                </div>
-            </div>
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="task-modal-title">Agregar Tarea</h2>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <label for="task-name">Nombre:</label>
+                <input type="text" id="task-name" required>
+                <label for="task-description">Descripción:</label>
+                <textarea id="task-description"></textarea>
+                <label for="task-status">Estado:</label>
+                <select id="task-status">
+                    <option value="todo">Sin hacer</option>
+                    <option value="in-progress">En progreso</option>
+                    <option value="done">Terminada</option>
+                </select>
+                <label for="task-priority">Prioridad:</label>
+                <select id="task-priority">
+                    <!-- Las opciones se llenarán dinámicamente -->
+                </select>
+                <label for="task-due-date">Fecha límite:</label>
+                <input type="date" id="task-due-date">
+                <label for="task-category">Categoría:</label>
+                <select id="task-category">
+                    <!-- Las opciones se llenarán dinámicamente -->
+                </select>
+                <button type="submit">Guardar Tarea</button>
+            </form>
+        </div>
+    </div>
 
-            <!-- Modal genérico para alerts y confirms -->
-            <div id="generic-modal" class="modal">
-                <div class="modal-content generic-modal-content">
-                    <span class="close generic-modal-close" onclick="app.closeGenericModal()">&times;</span>
-                    <div class="generic-modal-icon" id="generic-modal-icon"></div>
-                    <p id="generic-modal-message"></p>
-                    <div id="generic-modal-buttons" class="generic-modal-buttons">
-                        <!-- Botones se generan dinámicamente -->
-                    </div>
-                </div>
+    <!-- Modal genérico para alerts y confirms -->
+    <div id="generic-modal" class="modal">
+        <div class="modal-content generic-modal-content">
+            <span class="close generic-modal-close" onclick="window.closeGenericModal && window.closeGenericModal()">&times;</span>
+            <div class="generic-modal-icon" id="generic-modal-icon"></div>
+            <p id="generic-modal-message"></p>
+            <div id="generic-modal-buttons" class="generic-modal-buttons">
+                <!-- Botones se generan dinámicamente -->
             </div>
+        </div>
+    </div>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>

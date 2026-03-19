@@ -1,0 +1,403 @@
+// Gestor de Tareas Categóricas - TaskManagerApp
+
+import { StorageManager, Category, Task, Priority } from './storage.js';
+import { showAlert, showConfirm, closeGenericModal, confirmAction } from './ui.js';
+import { loadTheme, toggleTheme } from './theme.js';
+import { FiltersManager } from './filters.js';
+
+export class TaskManagerApp {
+    constructor() {
+        this.categories = StorageManager.getCategories();
+        this.tasks = StorageManager.getTasks();
+        this.priorities = StorageManager.getPriorities();
+        this.currentEditingCategoryId = null;
+        this.currentEditingTaskId = null;
+        this.activeFilters = [];
+        this.filtersManager = new FiltersManager(this);
+        
+        this.init();
+    }
+    
+    init() {
+        loadTheme();
+        this.bindEvents();
+        this.renderCategories();
+        this.renderTasks();
+        this.initializeDefaultPriorities();
+        this.updateFilterButtonState();
+    }
+
+    initializeDefaultPriorities() {
+        if (this.priorities.length === 0) {
+            const defaultPriorities = [
+                new Priority('p1', 'Urgente'),
+                new Priority('p2', 'Importante'),
+                new Priority('p3', 'Deseable'),
+                new Priority('p4', 'Puede Esperar')
+            ];
+            this.priorities = defaultPriorities;
+            StorageManager.savePriorities(this.priorities);
+        }
+    }
+    
+    bindEvents() {
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            themeToggle.addEventListener('change', () => toggleTheme());
+        }
+        
+        document.getElementById('add-category-btn').addEventListener('click', () => this.openCategoryModal());
+        document.getElementById('category-form').addEventListener('submit', (e) => this.saveCategory(e));
+        
+        document.getElementById('add-task-btn').addEventListener('click', () => this.openTaskModal());
+        document.getElementById('task-form').addEventListener('submit', (e) => this.saveTask(e));
+        
+        const addFilterBtn = document.getElementById('add-filter-btn');
+        const applyFiltersBtn = document.getElementById('apply-filters-btn');
+        const toggleFiltersBtn = document.getElementById('toggle-filters-btn');
+        
+        if (addFilterBtn) addFilterBtn.addEventListener('click', () => this.filtersManager.addFilterRow());
+        if (applyFiltersBtn) applyFiltersBtn.addEventListener('click', () => {
+            this.applyFilters();
+            this.renderTasks();
+        });
+        if (toggleFiltersBtn) toggleFiltersBtn.addEventListener('click', () => {
+            this.filtersManager.toggleFiltersPanel();
+        });
+        
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', () => this.closeModals());
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                this.closeModals();
+            }
+        });
+    }
+    
+    openCategoryModal(categoryId = null) {
+        this.currentEditingCategoryId = categoryId;
+        const modalTitle = document.getElementById('category-modal-title');
+        const categoryNameInput = document.getElementById('category-name');
+        
+        if (categoryId) {
+            modalTitle.textContent = 'Editar Categoría';
+            const category = this.categories.find(cat => cat.id === categoryId);
+            if (category) {
+                categoryNameInput.value = category.name;
+            }
+        } else {
+            modalTitle.textContent = 'Agregar Categoría';
+            categoryNameInput.value = '';
+        }
+        
+        document.getElementById('category-modal').style.display = 'block';
+    }
+    
+    saveCategory(event) {
+        event.preventDefault();
+        const categoryNameInput = document.getElementById('category-name');
+        const name = categoryNameInput.value.trim();
+        
+        if (!name) {
+            showAlert('El nombre de la categoría es obligatorio');
+            return;
+        }
+        
+        if (this.currentEditingCategoryId) {
+            const categoryIndex = this.categories.findIndex(cat => cat.id === this.currentEditingCategoryId);
+            if (categoryIndex !== -1) {
+                this.categories[categoryIndex].name = name;
+            }
+        } else {
+            const newCategory = new Category(null, name);
+            this.categories.push(newCategory);
+        }
+        
+        StorageManager.saveCategories(this.categories);
+        this.renderCategories();
+        this.closeModals();
+    }
+    
+    deleteCategory(categoryId) {
+        showConfirm(
+            '¿Estás seguro de que quieres eliminar esta categoría? Todas las tareas asociadas también se eliminarán.',
+            () => {
+                this.tasks = this.tasks.filter(task => task.categoryId !== categoryId);
+                StorageManager.saveTasks(this.tasks);
+                
+                this.categories = this.categories.filter(cat => cat.id !== categoryId);
+                StorageManager.saveCategories(this.categories);
+                
+                this.renderCategories();
+                this.renderTasks();
+            },
+            'Eliminar'
+        );
+    }
+    
+    openTaskModal(taskId = null) {
+        this.currentEditingTaskId = taskId;
+        const modalTitle = document.getElementById('task-modal-title');
+        const taskNameInput = document.getElementById('task-name');
+        const taskDescriptionInput = document.getElementById('task-description');
+        const taskStatusSelect = document.getElementById('task-status');
+        const taskDueDateInput = document.getElementById('task-due-date');
+        const taskCategorySelect = document.getElementById('task-category');
+        const taskPrioritySelect = document.getElementById('task-priority');
+
+        this.populateCategoryDropdown(taskCategorySelect);
+        this.populatePriorityDropdown(taskPrioritySelect);
+
+        if (taskId) {
+            modalTitle.textContent = 'Editar Tarea';
+            const task = this.tasks.find(t => t.id === taskId);
+            if (task) {
+                taskNameInput.value = task.name;
+                taskDescriptionInput.value = task.description;
+                taskStatusSelect.value = task.status;
+                taskDueDateInput.value = task.dueDate;
+                taskCategorySelect.value = task.categoryId;
+                taskPrioritySelect.value = task.priorityId;
+            }
+        } else {
+            modalTitle.textContent = 'Agregar Tarea';
+            taskNameInput.value = '';
+            taskDescriptionInput.value = '';
+            taskStatusSelect.value = 'todo';
+            taskDueDateInput.value = '';
+            taskCategorySelect.value = '';
+            taskPrioritySelect.value = '';
+        }
+
+        document.getElementById('task-modal').style.display = 'block';
+    }
+    
+    saveTask(event) {
+        event.preventDefault();
+        const taskNameInput = document.getElementById('task-name');
+        const taskDescriptionInput = document.getElementById('task-description');
+        const taskStatusSelect = document.getElementById('task-status');
+        const taskDueDateInput = document.getElementById('task-due-date');
+        const taskCategorySelect = document.getElementById('task-category');
+        const taskPrioritySelect = document.getElementById('task-priority');
+        
+        const name = taskNameInput.value.trim();
+        const description = taskDescriptionInput.value.trim();
+        const status = taskStatusSelect.value;
+        const dueDate = taskDueDateInput.value;
+        const categoryId = taskCategorySelect.value;
+        const priorityId = taskPrioritySelect.value;
+        
+        if (!name) {
+            showAlert('El nombre de la tarea es obligatorio');
+            return;
+        }
+        
+        if (this.currentEditingTaskId) {
+            const taskIndex = this.tasks.findIndex(task => task.id === this.currentEditingTaskId);
+            if (taskIndex !== -1) {
+                this.tasks[taskIndex] = new Task(
+                    this.currentEditingTaskId,
+                    name,
+                    description,
+                    status,
+                    dueDate,
+                    categoryId,
+                    priorityId
+                );
+            }
+        } else {
+            const newTask = new Task(null, name, description, status, dueDate, categoryId, priorityId);
+            this.tasks.push(newTask);
+        }
+        
+        StorageManager.saveTasks(this.tasks);
+        this.applyFilters();
+        this.renderTasks();
+        this.closeModals();
+    }
+    
+    deleteTask(taskId) {
+        showConfirm(
+            '¿Estás seguro de que quieres eliminar esta tarea?',
+            () => {
+                this.tasks = this.tasks.filter(task => task.id !== taskId);
+                StorageManager.saveTasks(this.tasks);
+                this.renderTasks();
+            },
+            'Eliminar'
+        );
+    }
+    
+    renderCategories() {
+        const categoriesList = document.getElementById('categories-list');
+        if (!categoriesList) return;
+        
+        if (this.categories.length === 0) {
+            categoriesList.innerHTML = '<p>No hay categorías. Agrega una categoría para comenzar.</p>';
+            return;
+        }
+        
+        categoriesList.innerHTML = this.categories.map(category => `
+            <div class="category-card">
+                <h3>${category.name}</h3>
+                <p>ID: ${category.id}</p>
+                <div>
+                    <button onclick="app.openCategoryModal('${category.id}')">Editar</button>
+                    <button onclick="app.deleteCategory('${category.id}')" style="background-color: #e74c3c;">Eliminar</button>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    renderTasks() {
+        const tasksList = document.getElementById('tasks-list');
+        if (!tasksList) return;
+        
+        const filteredTasks = this.filtersManager.getFilteredTasks();
+        
+        if (filteredTasks.length === 0) {
+            tasksList.innerHTML = '<p>No hay tareas que coincidan con los filtros aplicados.</p>';
+            this.updateFilterButtonState();
+            return;
+        }
+        
+        tasksList.innerHTML = filteredTasks.map(task => {
+            const category = this.categories.find(cat => cat.id === task.categoryId);
+            const categoryName = category ? category.name : 'Sin categoría';
+            
+            const priority = this.priorities.find(p => p.id === task.priorityId);
+            const priorityValue = priority ? priority.value : 'Sin asignar';
+            
+            let dueDateDisplay = '';
+            if (task.dueDate) {
+                const dueDate = new Date(task.dueDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const options = { year: 'numeric', month: 'short', day: 'numeric' };
+                dueDateDisplay = dueDate.toLocaleDateString(undefined, options);
+                
+                if (dueDate < today && task.status !== 'done') {
+                    dueDateDisplay = `<span style="color: red; font-weight: bold;">${dueDateDisplay} (Vencida)</span>`;
+                }
+            }
+            
+            let statusClass = '';
+            switch (task.status) {
+                case 'todo':
+                    statusClass = 'status-todo';
+                    break;
+                case 'in-progress':
+                    statusClass = 'status-in-progress';
+                    break;
+                case 'done':
+                    statusClass = 'status-done';
+                    break;
+            }
+            
+            let priorityClass = '';
+            if (priority) {
+                switch (priority.value) {
+                    case 'Urgente':
+                        priorityClass = 'priority-urgente';
+                        break;
+                    case 'Importante':
+                        priorityClass = 'priority-importante';
+                        break;
+                    case 'Deseable':
+                        priorityClass = 'priority-deseable';
+                        break;
+                    case 'Puede Esperar':
+                        priorityClass = 'priority-puede-esperar';
+                        break;
+                }
+            }
+            
+            return `
+                <div class="task-card ${statusClass}">
+                    <h3>${task.name}</h3>
+                    <p>${task.description}</p>
+                    <div class="task-meta">
+                        <span>Estado: ${this.getStatusText(task.status)}</span>
+                        <span>Categoría: ${categoryName}</span>
+                        <span>Prioridad: <span class="priority-badge ${priorityClass}">${priorityValue}</span></span>
+                        <span>Fecha límite: ${dueDateDisplay || 'No especificada'}</span>
+                        <div>
+                            <button onclick="app.openTaskModal('${task.id}')">Editar</button>
+                            <button onclick="app.deleteTask('${task.id}')" style="background-color: #e74c3c;">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        this.updateFilterButtonState();
+    }
+
+    populateCategoryDropdown(dropdownElement) {
+        if (!dropdownElement) return;
+        
+        const selectedValue = dropdownElement.value;
+        dropdownElement.innerHTML = '<option value="">Seleccione una categoría</option>';
+        
+        this.categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category.id;
+            option.textContent = category.name;
+            dropdownElement.appendChild(option);
+        });
+        
+        if (this.categories.some(cat => cat.id === selectedValue)) {
+            dropdownElement.value = selectedValue;
+        }
+    }
+
+    populatePriorityDropdown(dropdownElement) {
+        if (!dropdownElement) return;
+        
+        const selectedValue = dropdownElement.value;
+        dropdownElement.innerHTML = '<option value="">Seleccione una prioridad</option>';
+        
+        this.priorities.forEach(priority => {
+            const option = document.createElement('option');
+            option.value = priority.id;
+            option.textContent = priority.value;
+            dropdownElement.appendChild(option);
+        });
+        
+        if (this.priorities.some(p => p.id === selectedValue)) {
+            dropdownElement.value = selectedValue;
+        }
+    }
+    
+    getStatusText(status) {
+        switch (status) {
+            case 'todo':
+                return 'Sin hacer';
+            case 'in-progress':
+                return 'En progreso';
+            case 'done':
+                return 'Terminada';
+            default:
+                return status;
+        }
+    }
+    
+    closeModals() {
+        document.getElementById('category-modal').style.display = 'none';
+        document.getElementById('task-modal').style.display = 'none';
+    }
+
+    applyFilters() {
+        this.filtersManager.applyFilters();
+    }
+
+    updateFilterButtonState() {
+        this.filtersManager.updateFilterButtonState();
+    }
+}
+
+export { showAlert, showConfirm, closeGenericModal, confirmAction };
+export { loadTheme, toggleTheme };
