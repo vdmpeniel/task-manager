@@ -15,6 +15,9 @@
                 <i class="fa-solid fa-list-check me-2"></i>Gestor de Tareas
             </a>
             <div class="d-flex align-items-center">
+                <button id="settings-btn" class="btn btn-link text-decoration-none me-3" title="Configuración">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
                 <i class="fa-solid fa-sun text-warning me-2"></i>
                 <div class="form-check form-switch mb-0">
                     <input class="form-check-input" type="checkbox" id="theme-toggle">
@@ -171,6 +174,45 @@
                     <p id="generic-modal-message" class="mb-0"></p>
                 </div>
                 <div class="modal-footer justify-content-center border-0 pt-0" id="generic-modal-buttons">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal fade" id="settings-modal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-gear me-2"></i>Configuración
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="row g-0">
+                        <div class="col-4 col-md-3 border-end bg-light-subtle">
+                            <div class="list-group list-group-flush rounded-0">
+                                <button class="list-group-item list-group-item-action active" id="settings-factory-reset-btn">
+                                    <i class="fa-solid fa-recycle me-2"></i>Factory Reset
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-8 col-md-9 p-3" id="settings-content">
+                            <div id="settings-factory-reset-content" class="settings-panel">
+                                <h6><i class="fa-solid fa-recycle me-2"></i>Factory Reset</h6>
+                                <hr>
+                                <p class="text-muted small">Esta opción eliminará <strong>todas</strong> las tareas, categorías y prioridades guardadas.</p>
+                                <div class="alert alert-danger">
+                                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                                    <strong>¡Atención!</strong> Esta acción no se puede deshacer.
+                                </div>
+                                <button id="factory-reset-confirm-btn" class="btn btn-danger">
+                                    <i class="fa-solid fa-trash me-2"></i>Borrar toda la información
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

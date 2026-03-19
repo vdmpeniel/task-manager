@@ -63,6 +63,9 @@ export class TaskManagerApp {
             themeToggle.addEventListener('change', () => toggleTheme());
         }
         
+        document.getElementById('settings-btn').addEventListener('click', () => this.openSettingsModal());
+        document.getElementById('factory-reset-confirm-btn').addEventListener('click', () => this.factoryReset());
+        
         document.getElementById('add-category-btn').addEventListener('click', () => this.openCategoryModal());
         document.getElementById('category-form').addEventListener('submit', (e) => this.saveCategory(e));
         
@@ -81,6 +84,25 @@ export class TaskManagerApp {
         if (toggleFiltersBtn) toggleFiltersBtn.addEventListener('click', () => {
             this.filtersManager.toggleFiltersPanel();
         });
+    }
+
+    openSettingsModal() {
+        const modal = new bootstrap.Modal(document.getElementById('settings-modal'));
+        modal.show();
+    }
+
+    factoryReset() {
+        showConfirm(
+            '¿Estás seguro de que quieres borrar toda la información? Esta acción no se puede deshacer.',
+            () => {
+                localStorage.removeItem('task_manager_tasks');
+                localStorage.removeItem('task_manager_categories');
+                localStorage.removeItem('task_manager_priorities');
+                bootstrap.Modal.getInstance(document.getElementById('settings-modal')).hide();
+                location.reload();
+            },
+            'Borrar todo'
+        );
     }
     
     openCategoryModal(categoryId = null) {
