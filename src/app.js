@@ -92,17 +92,24 @@ export class TaskManagerApp {
     }
 
     factoryReset() {
-        showConfirm(
-            '¿Estás seguro de que quieres borrar toda la información? Esta acción no se puede deshacer.',
-            () => {
-                localStorage.removeItem('task_manager_tasks');
-                localStorage.removeItem('task_manager_categories');
-                localStorage.removeItem('task_manager_priorities');
-                bootstrap.Modal.getInstance(document.getElementById('settings-modal')).hide();
-                location.reload();
-            },
-            'Borrar todo'
-        );
+        const settingsModal = bootstrap.Modal.getInstance(document.getElementById('settings-modal'));
+        settingsModal.hide();
+        
+        setTimeout(() => {
+            showConfirm(
+                '¿Estás seguro de que quieres borrar toda la información? Esta acción no se puede deshacer.',
+                () => {
+                    localStorage.removeItem('task_manager_tasks');
+                    localStorage.removeItem('task_manager_categories');
+                    localStorage.removeItem('task_manager_priorities');
+                    location.reload();
+                },
+                'Borrar todo',
+                () => {
+                    this.openSettingsModal();
+                }
+            );
+        }, 150);
     }
     
     openCategoryModal(categoryId = null) {
