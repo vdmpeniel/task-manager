@@ -359,11 +359,11 @@ export class TaskManagerApp {
                             <p class="grey-text" style="font-size: 0.75rem; margin: 0;">ID: ${category.id.substring(0, 8)}...</p>
                         </div>
                         <div>
-                            <a class="btn-floating btn-small waves-effect waves-light blue" onclick="app.openCategoryModal('${category.id}')">
-                                <i class="fa-solid fa-pen"></i>
+                            <a class="btn-flat waves-effect" onclick="app.openCategoryModal('${category.id}')" style="padding: 4px;">
+                                <i class="fa-solid fa-pen blue-text"></i>
                             </a>
-                            <a class="btn-floating btn-small waves-effect waves-light red ml-1" onclick="app.deleteCategory('${category.id}')">
-                                <i class="fa-solid fa-trash"></i>
+                            <a class="btn-flat waves-effect" onclick="app.deleteCategory('${category.id}')" style="padding: 4px;">
+                                <i class="fa-solid fa-trash red-text"></i>
                             </a>
                         </div>
                     </div>
@@ -419,11 +419,11 @@ export class TaskManagerApp {
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <span class="card-title" style="margin-bottom: 0;">${task.name}</span>
                             <div>
-                                <a class="btn-floating btn-small waves-effect waves-light blue" onclick="app.openTaskModal('${task.id}')">
-                                    <i class="fa-solid fa-pen"></i>
+                                <a class="btn-flat waves-effect" onclick="app.openTaskModal('${task.id}')" style="padding: 4px;">
+                                    <i class="fa-solid fa-pen blue-text"></i>
                                 </a>
-                                <a class="btn-floating btn-small waves-effect waves-light red ml-1" onclick="app.deleteTask('${task.id}')">
-                                    <i class="fa-solid fa-trash"></i>
+                                <a class="btn-flat waves-effect" onclick="app.deleteTask('${task.id}')" style="padding: 4px;">
+                                    <i class="fa-solid fa-trash red-text"></i>
                                 </a>
                             </div>
                         </div>
