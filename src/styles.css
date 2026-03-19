@@ -451,17 +451,17 @@ body:not(.dark-theme) .theme-icon-dark {
     color: var(--select-text) !important;
 }
 
-/* Style the Materialize caret */
+/* Style the Materialize caret (SVG uses fill, not color) */
 .input-field .select-wrapper .caret,
 .input-field .select-wrapper span.caret {
-    color: var(--caret-color) !important;
+    fill: var(--caret-color) !important;
     z-index: 1 !important;
 }
 
 /* Force caret color in dark theme */
 body.dark-theme .input-field .select-wrapper .caret,
 body.dark-theme .input-field .select-wrapper span.caret {
-    color: #ffffff !important;
+    fill: #ffffff !important;
 }
 
 /* Style select dropdown options */
