@@ -57,7 +57,7 @@ body.dark-theme {
     --sidenav-text: #e0e0e0;
     --collection-bg: #2d2d2d;
     --collection-item-bg: #2d2d2d;
-    --filter-panel-bg: #2d2d2d;
+    --filter-panel-bg: #1a1a1a;
     --completed-opacity: 0.6;
 }
 
@@ -233,6 +233,7 @@ body:not(.dark-theme) .theme-icon-dark {
 
 .card-panel {
     background-color: var(--filter-panel-bg) !important;
+    color: var(--text-primary) !important;
     transition: background-color 0.3s;
 }
 
