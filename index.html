@@ -1,119 +1,182 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestor de Tareas Categóricas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Gestor de Tareas Categóricas</h1>
-            <div class="theme-switch-container">
-                <i class="fa-solid fa-sun"></i>
-                <label class="theme-switch">
-                    <input type="checkbox" id="theme-toggle">
-                    <span class="slider"></span>
-                </label>
-                <i class="fa-solid fa-moon"></i>
-            </div>
-        </header>
-        
-        <main>
-            <section class="categories-section">
-                <h2>Categorías</h2>
-                <div id="categories-list">
-                    <!-- Las categorías se cargarán dinámicamente -->
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fa-solid fa-list-check me-2"></i>Gestor de Tareas
+            </a>
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-sun text-warning me-2"></i>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="theme-toggle">
                 </div>
-                <button id="add-category-btn">Agregar Categoría</button>
-            </section>
-            
-            <section class="tasks-section">
-                <h2>Tareas</h2>
-                <div class="filters-container">
-                    <button id="toggle-filters-btn" class="funnel-btn">
-                        <i class="fa-solid fa-filter"></i> Filtrado
-                    </button>
-                    
-                    <div id="filters-panel" class="filters-panel">
-                        <div class="filters-header">
-                            <h3>Filtros Activos</h3>
-                            <button id="add-filter-btn" class="btn-small">+ Añadir Filtro</button>
-                        </div>
-                        <div id="filter-rows-container">
-                            <!-- Las filas de filtro se agregarán dinámicamente aquí -->
-                        </div>
-                        <div class="filters-footer">
-                            <button id="apply-filters-btn" class="btn-small" disabled>Filtrar</button>
-                        </div>
+                <i class="fa-solid fa-moon text-info ms-2"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid py-4">
+        <div class="row">
+            <!-- Categories Sidebar -->
+            <div class="col-12 col-md-3 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title d-flex align-items-center">
+                            <i class="fa-solid fa-folder me-2"></i>Categorías
+                        </h5>
+                        <div id="categories-list"></div>
+                        <button id="add-category-btn" class="btn btn-primary w-100 mt-3">
+                            <i class="fa-solid fa-plus me-2"></i>Agregar Categoría
+                        </button>
                     </div>
                 </div>
-                <div id="tasks-list">
-                    <!-- Las tareas se cargarán dinámicamente -->
-                </div>
-                <button id="add-task-btn">Agregar Tarea</button>
-            </section>
-        </main>
-    </div>
-    
-    <!-- Modales para agregar/editar categorías y tareas -->
-    <div id="category-modal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2 id="category-modal-title">Agregar Categoría</h2>
-            <form id="category-form">
-                <input type="hidden" id="category-id">
-                <label for="category-name">Nombre:</label>
-                <input type="text" id="category-name" required>
-                <button type="submit">Guardar Categoría</button>
-            </form>
-        </div>
-    </div>
-    
-    <div id="task-modal" class="modal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h2 id="task-modal-title">Agregar Tarea</h2>
-            <form id="task-form">
-                <input type="hidden" id="task-id">
-                <label for="task-name">Nombre:</label>
-                <input type="text" id="task-name" required>
-                <label for="task-description">Descripción:</label>
-                <textarea id="task-description"></textarea>
-                <label for="task-status">Estado:</label>
-                <select id="task-status">
-                    <option value="todo">Sin hacer</option>
-                    <option value="in-progress">En progreso</option>
-                    <option value="done">Terminada</option>
-                </select>
-                <label for="task-priority">Prioridad:</label>
-                <select id="task-priority">
-                    <!-- Las opciones se llenarán dinámicamente -->
-                </select>
-                <label for="task-due-date">Fecha límite:</label>
-                <input type="date" id="task-due-date">
-                <label for="task-category">Categoría:</label>
-                <select id="task-category">
-                    <!-- Las opciones se llenarán dinámicamente -->
-                </select>
-                <button type="submit">Guardar Tarea</button>
-            </form>
-        </div>
-    </div>
+            </div>
 
-    <!-- Modal genérico para alerts y confirms -->
-    <div id="generic-modal" class="modal">
-        <div class="modal-content generic-modal-content">
-            <span class="close generic-modal-close" onclick="window.closeGenericModal && window.closeGenericModal()">&times;</span>
-            <div class="generic-modal-icon" id="generic-modal-icon"></div>
-            <p id="generic-modal-message"></p>
-            <div id="generic-modal-buttons" class="generic-modal-buttons">
-                <!-- Botones se generan dinámicamente -->
+            <!-- Tasks Section -->
+            <div class="col-12 col-md-9">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title d-flex align-items-center justify-content-between">
+                            <span><i class="fa-solid fa-tasks me-2"></i>Tareas</span>
+                            <button id="toggle-filters-btn" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa-solid fa-filter me-1"></i>Filtrado
+                            </button>
+                        </h5>
+
+                        <!-- Filters Panel -->
+                        <div id="filters-panel" class="card mb-3" style="display: none;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0"><i class="fa-solid fa-filter me-2"></i>Filtros Activos</h6>
+                                    <button id="add-filter-btn" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa-solid fa-plus me-1"></i>Añadir Filtro
+                                    </button>
+                                </div>
+                                <div id="filter-rows-container"></div>
+                                <div class="d-flex justify-content-end mt-3">
+                                    <button id="apply-filters-btn" class="btn btn-primary" disabled>
+                                        <i class="fa-solid fa-search me-1"></i>Filtrar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tasks-list"></div>
+
+                        <button id="add-task-btn" class="btn btn-success w-100 mt-3">
+                            <i class="fa-solid fa-plus me-2"></i>Agregar Tarea
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Category Modal -->
+    <div class="modal fade" id="category-modal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="category-modal-title">
+                        <i class="fa-solid fa-folder-plus me-2"></i>Agregar Categoría
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="category-form">
+                        <div class="mb-3">
+                            <label for="category-name" class="form-label">Nombre:</label>
+                            <input type="text" class="form-control" id="category-name" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-save me-2"></i>Guardar
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Task Modal -->
+    <div class="modal fade" id="task-modal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="task-modal-title">
+                        <i class="fa-solid fa-tasks me-2"></i>Agregar Tarea
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="task-form">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="task-name" class="form-label">Nombre:</label>
+                                <input type="text" class="form-control" id="task-name" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="task-status" class="form-label">Estado:</label>
+                                <select class="form-select" id="task-status">
+                                    <option value="todo">Sin hacer</option>
+                                    <option value="in-progress">En progreso</option>
+                                    <option value="done">Terminada</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="task-description" class="form-label">Descripción:</label>
+                            <textarea class="form-control" id="task-description" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="task-category" class="form-label">Categoría:</label>
+                                <select class="form-select" id="task-category"></select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="task-priority" class="form-label">Prioridad:</label>
+                                <select class="form-select" id="task-priority"></select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="task-due-date" class="form-label">Fecha límite:</label>
+                                <input type="date" class="form-control" id="task-due-date">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-save me-2"></i>Guardar Tarea
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Alert/Confirm Modal -->
+    <div class="modal fade" id="generic-modal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0 justify-content-center">
+                    <div id="generic-modal-icon"></div>
+                </div>
+                <div class="modal-body text-center py-2">
+                    <p id="generic-modal-message" class="mb-0"></p>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pt-0" id="generic-modal-buttons">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="/src/main.js"></script>
 </body>
 </html>

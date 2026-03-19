@@ -1,6 +1,7 @@
-// UI Modal Functions
+// UI Modal Functions - Bootstrap Version
 
 let pendingConfirmCallback = null;
+let genericModalInstance = null;
 
 export function showAlert(message) {
     const modal = document.getElementById('generic-modal');
@@ -8,18 +9,14 @@ export function showAlert(message) {
     const buttonsEl = document.getElementById('generic-modal-buttons');
     const iconEl = document.getElementById('generic-modal-icon');
     
-    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #f39c12;"></i>';
+    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation text-warning fa-2x"></i>';
     if (messageEl) messageEl.textContent = message;
     if (buttonsEl) {
-        buttonsEl.innerHTML = '<button id="generic-alert-ok">OK</button>';
+        buttonsEl.innerHTML = '<button class="btn btn-primary" data-bs-dismiss="modal">OK</button>';
     }
     
-    const okBtn = document.getElementById('generic-alert-ok');
-    if (okBtn) {
-        okBtn.onclick = closeGenericModal;
-    }
-    
-    if (modal) modal.style.display = 'block';
+    genericModalInstance = new bootstrap.Modal(modal);
+    genericModalInstance.show();
 }
 
 export function showConfirm(message, onConfirm, confirmText = 'Aceptar', cancelText = 'Cancelar') {
@@ -28,33 +25,30 @@ export function showConfirm(message, onConfirm, confirmText = 'Aceptar', cancelT
     const buttonsEl = document.getElementById('generic-modal-buttons');
     const iconEl = document.getElementById('generic-modal-icon');
     
-    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-question" style="color: #3498db;"></i>';
+    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-question text-primary fa-2x"></i>';
     if (messageEl) messageEl.textContent = message;
     if (buttonsEl) {
         buttonsEl.innerHTML = `
-            <button id="generic-confirm-cancel" style="background-color: var(--text-secondary);">${cancelText}</button>
-            <button id="generic-confirm-ok">${confirmText}</button>
+            <button class="btn btn-secondary" data-bs-dismiss="modal">${cancelText}</button>
+            <button class="btn btn-primary" id="confirm-ok-btn">${confirmText}</button>
         `;
     }
     
     pendingConfirmCallback = onConfirm;
     
-    const cancelBtn = document.getElementById('generic-confirm-cancel');
-    const okBtn = document.getElementById('generic-confirm-ok');
-    
-    if (cancelBtn) {
-        cancelBtn.onclick = closeGenericModal;
-    }
+    const okBtn = document.getElementById('confirm-ok-btn');
     if (okBtn) {
         okBtn.onclick = confirmAction;
     }
     
-    if (modal) modal.style.display = 'block';
+    genericModalInstance = new bootstrap.Modal(modal);
+    genericModalInstance.show();
 }
 
 export function closeGenericModal() {
-    const modal = document.getElementById('generic-modal');
-    if (modal) modal.style.display = 'none';
+    if (genericModalInstance) {
+        genericModalInstance.hide();
+    }
     pendingConfirmCallback = null;
 }
 

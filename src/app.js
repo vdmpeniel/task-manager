@@ -1,7 +1,7 @@
 // Gestor de Tareas Categóricas - TaskManagerApp
 
 import { StorageManager, Category, Task, Priority } from './storage.js';
-import { showAlert, showConfirm, closeGenericModal, confirmAction } from './ui.js';
+import { showAlert, showConfirm } from './ui.js';
 import { loadTheme, toggleTheme } from './theme.js';
 import { FiltersManager } from './filters.js';
 
@@ -64,16 +64,6 @@ export class TaskManagerApp {
         if (toggleFiltersBtn) toggleFiltersBtn.addEventListener('click', () => {
             this.filtersManager.toggleFiltersPanel();
         });
-        
-        document.querySelectorAll('.close').forEach(closeBtn => {
-            closeBtn.addEventListener('click', () => this.closeModals());
-        });
-        
-        window.addEventListener('click', (e) => {
-            if (e.target.classList.contains('modal')) {
-                this.closeModals();
-            }
-        });
     }
     
     openCategoryModal(categoryId = null) {
@@ -82,17 +72,18 @@ export class TaskManagerApp {
         const categoryNameInput = document.getElementById('category-name');
         
         if (categoryId) {
-            modalTitle.textContent = 'Editar Categoría';
+            modalTitle.innerHTML = '<i class="fa-solid fa-folder-edit me-2"></i>Editar Categoría';
             const category = this.categories.find(cat => cat.id === categoryId);
             if (category) {
                 categoryNameInput.value = category.name;
             }
         } else {
-            modalTitle.textContent = 'Agregar Categoría';
+            modalTitle.innerHTML = '<i class="fa-solid fa-folder-plus me-2"></i>Agregar Categoría';
             categoryNameInput.value = '';
         }
         
-        document.getElementById('category-modal').style.display = 'block';
+        const modal = new bootstrap.Modal(document.getElementById('category-modal'));
+        modal.show();
     }
     
     saveCategory(event) {
@@ -117,7 +108,7 @@ export class TaskManagerApp {
         
         StorageManager.saveCategories(this.categories);
         this.renderCategories();
-        this.closeModals();
+        bootstrap.Modal.getInstance(document.getElementById('category-modal')).hide();
     }
     
     deleteCategory(categoryId) {
@@ -151,7 +142,7 @@ export class TaskManagerApp {
         this.populatePriorityDropdown(taskPrioritySelect);
 
         if (taskId) {
-            modalTitle.textContent = 'Editar Tarea';
+            modalTitle.innerHTML = '<i class="fa-solid fa-edit me-2"></i>Editar Tarea';
             const task = this.tasks.find(t => t.id === taskId);
             if (task) {
                 taskNameInput.value = task.name;
@@ -162,7 +153,7 @@ export class TaskManagerApp {
                 taskPrioritySelect.value = task.priorityId;
             }
         } else {
-            modalTitle.textContent = 'Agregar Tarea';
+            modalTitle.innerHTML = '<i class="fa-solid fa-tasks me-2"></i>Agregar Tarea';
             taskNameInput.value = '';
             taskDescriptionInput.value = '';
             taskStatusSelect.value = 'todo';
@@ -171,7 +162,8 @@ export class TaskManagerApp {
             taskPrioritySelect.value = '';
         }
 
-        document.getElementById('task-modal').style.display = 'block';
+        const modal = new bootstrap.Modal(document.getElementById('task-modal'));
+        modal.show();
     }
     
     saveTask(event) {
@@ -216,7 +208,7 @@ export class TaskManagerApp {
         StorageManager.saveTasks(this.tasks);
         this.applyFilters();
         this.renderTasks();
-        this.closeModals();
+        bootstrap.Modal.getInstance(document.getElementById('task-modal')).hide();
     }
     
     deleteTask(taskId) {
@@ -236,17 +228,25 @@ export class TaskManagerApp {
         if (!categoriesList) return;
         
         if (this.categories.length === 0) {
-            categoriesList.innerHTML = '<p>No hay categorías. Agrega una categoría para comenzar.</p>';
+            categoriesList.innerHTML = '<p class="text-muted small">No hay categorías. Agrega una para comenzar.</p>';
             return;
         }
         
         categoriesList.innerHTML = this.categories.map(category => `
-            <div class="category-card">
-                <h3>${category.name}</h3>
-                <p>ID: ${category.id}</p>
-                <div>
-                    <button onclick="app.openCategoryModal('${category.id}')">Editar</button>
-                    <button onclick="app.deleteCategory('${category.id}')" style="background-color: #e74c3c;">Eliminar</button>
+            <div class="card mb-2">
+                <div class="card-body d-flex justify-content-between align-items-center p-2">
+                    <div>
+                        <h6 class="mb-0">${category.name}</h6>
+                        <small class="text-muted">ID: ${category.id.substring(0, 8)}...</small>
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="app.openCategoryModal('${category.id}')">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="app.deleteCategory('${category.id}')">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         `).join('');
@@ -259,7 +259,7 @@ export class TaskManagerApp {
         const filteredTasks = this.filtersManager.getFilteredTasks();
         
         if (filteredTasks.length === 0) {
-            tasksList.innerHTML = '<p>No hay tareas que coincidan con los filtros aplicados.</p>';
+            tasksList.innerHTML = '<p class="text-muted">No hay tareas que coincidan con los filtros aplicados.</p>';
             this.updateFilterButtonState();
             return;
         }
@@ -271,6 +271,23 @@ export class TaskManagerApp {
             const priority = this.priorities.find(p => p.id === task.priorityId);
             const priorityValue = priority ? priority.value : 'Sin asignar';
             
+            // Priority badge class
+            const priorityBadgeClass = {
+                'Urgente': 'bg-danger',
+                'Importante': 'bg-warning text-dark',
+                'Deseable': 'bg-primary',
+                'Puede Esperar': 'bg-success'
+            }[priorityValue] || 'bg-secondary';
+            
+            // Status badge
+            const statusText = this.getStatusText(task.status);
+            const statusBadgeClass = {
+                'todo': 'bg-secondary',
+                'in-progress': 'bg-warning text-dark',
+                'done': 'bg-success'
+            }[task.status] || 'bg-secondary';
+            
+            // Due date display
             let dueDateDisplay = '';
             if (task.dueDate) {
                 const dueDate = new Date(task.dueDate);
@@ -281,53 +298,35 @@ export class TaskManagerApp {
                 dueDateDisplay = dueDate.toLocaleDateString(undefined, options);
                 
                 if (dueDate < today && task.status !== 'done') {
-                    dueDateDisplay = `<span style="color: red; font-weight: bold;">${dueDateDisplay} (Vencida)</span>`;
+                    dueDateDisplay = `<span class="badge bg-danger">${dueDateDisplay} (Vencida)</span>`;
+                } else {
+                    dueDateDisplay = `<span class="badge bg-light text-dark">${dueDateDisplay}</span>`;
                 }
             }
             
-            let statusClass = '';
-            switch (task.status) {
-                case 'todo':
-                    statusClass = 'status-todo';
-                    break;
-                case 'in-progress':
-                    statusClass = 'status-in-progress';
-                    break;
-                case 'done':
-                    statusClass = 'status-done';
-                    break;
-            }
-            
-            let priorityClass = '';
-            if (priority) {
-                switch (priority.value) {
-                    case 'Urgente':
-                        priorityClass = 'priority-urgente';
-                        break;
-                    case 'Importante':
-                        priorityClass = 'priority-importante';
-                        break;
-                    case 'Deseable':
-                        priorityClass = 'priority-deseable';
-                        break;
-                    case 'Puede Esperar':
-                        priorityClass = 'priority-puede-esperar';
-                        break;
-                }
-            }
+            // Task completed styling
+            const completedClass = task.status === 'done' ? 'opacity-75' : '';
             
             return `
-                <div class="task-card ${statusClass}">
-                    <h3>${task.name}</h3>
-                    <p>${task.description}</p>
-                    <div class="task-meta">
-                        <span>Estado: ${this.getStatusText(task.status)}</span>
-                        <span>Categoría: ${categoryName}</span>
-                        <span>Prioridad: <span class="priority-badge ${priorityClass}">${priorityValue}</span></span>
-                        <span>Fecha límite: ${dueDateDisplay || 'No especificada'}</span>
-                        <div>
-                            <button onclick="app.openTaskModal('${task.id}')">Editar</button>
-                            <button onclick="app.deleteTask('${task.id}')" style="background-color: #e74c3c;">Eliminar</button>
+                <div class="card mb-2 ${completedClass}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">${task.name}</h5>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary" onclick="app.openTaskModal('${task.id}')">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="app.deleteTask('${task.id}')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${task.description ? `<p class="card-text text-muted small">${task.description}</p>` : ''}
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="badge ${statusBadgeClass}">${statusText}</span>
+                            <span class="badge bg-info">${categoryName}</span>
+                            <span class="badge ${priorityBadgeClass}">${priorityValue}</span>
+                            ${dueDateDisplay}
                         </div>
                     </div>
                 </div>
@@ -384,11 +383,6 @@ export class TaskManagerApp {
                 return status;
         }
     }
-    
-    closeModals() {
-        document.getElementById('category-modal').style.display = 'none';
-        document.getElementById('task-modal').style.display = 'none';
-    }
 
     applyFilters() {
         this.filtersManager.applyFilters();
@@ -399,5 +393,5 @@ export class TaskManagerApp {
     }
 }
 
-export { showAlert, showConfirm, closeGenericModal, confirmAction };
+export { showAlert, showConfirm };
 export { loadTheme, toggleTheme };

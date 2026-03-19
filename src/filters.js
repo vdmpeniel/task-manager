@@ -57,17 +57,20 @@ export class FiltersManager {
         
         row.innerHTML = 
             operatorHTML +
-            '<label>Filtrar por:</label>' +
-            '<select class="property-select">' +
+            '<select class="form-select form-select-sm operator-select">' +
+                '<option value="AND">AND</option>' +
+                '<option value="OR">OR</option>' +
+                '<option value="NOT">NOT</option>' +
+            '</select>' +
+            '<select class="form-select form-select-sm property-select">' +
                 '<option value="category">Categoría</option>' +
                 '<option value="status">Estado</option>' +
                 '<option value="priority">Prioridad</option>' +
             '</select>' +
-            '<label>Con valor:</label>' +
-            '<select class="value-select">' +
+            '<select class="form-select form-select-sm value-select">' +
                 '<option value="">Seleccione un valor</option>' +
             '</select>' +
-            '<button class="remove-filter-btn">×</button>';
+            '<button class="btn btn-sm btn-outline-danger remove-filter-btn"><i class="fa-solid fa-times"></i></button>';
 
         container.appendChild(row);
 
@@ -213,9 +216,15 @@ export class FiltersManager {
 
     toggleFiltersPanel() {
         const filtersPanel = document.getElementById('filters-panel');
-        filtersPanel.classList.toggle('show');
+        const isHidden = filtersPanel.style.display === 'none' || filtersPanel.style.display === '';
         
-        if (filtersPanel.classList.contains('show') && !this.filtersPanelOpenedOnce) {
+        if (isHidden) {
+            filtersPanel.style.display = 'block';
+        } else {
+            filtersPanel.style.display = 'none';
+        }
+        
+        if (isHidden && !this.filtersPanelOpenedOnce) {
             this.filtersPanelOpenedOnce = true;
             this.addFilterRow();
         }

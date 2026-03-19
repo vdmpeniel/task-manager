@@ -1,6 +1,7 @@
 // Main Entry Point
 import './styles.css';
-import { TaskManagerApp, showAlert, showConfirm, closeGenericModal, confirmAction } from './app.js';
+import { TaskManagerApp } from './app.js';
+import { showAlert, showConfirm, closeGenericModal, confirmAction } from './ui.js';
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
