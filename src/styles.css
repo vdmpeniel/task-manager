@@ -430,28 +430,28 @@ body:not(.dark-theme) .theme-icon-dark {
     color: var(--input-focus) !important;
 }
 
-/* Materialize select - hide original select, show styled version */
+/* Materialize select styling */
 .input-field select {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 100%;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
 }
 
 .input-field .select-wrapper {
     position: relative;
 }
 
-/* Ensure the dropdown arrow is visible */
-.input-field .select-wrapper::after {
-    content: '\25BC';
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    font-size: 10px;
-    color: var(--text-secondary);
+/* Style the Materialize caret */
+.input-field .select-wrapper .caret {
+    color: var(--text-secondary) !important;
+}
+
+/* Hide duplicate native select arrow */
+.input-field select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
 }
 
 /* ============================================
