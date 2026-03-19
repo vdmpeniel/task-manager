@@ -53,34 +53,23 @@ export class FiltersManager {
         const row = document.createElement('div');
         row.className = 'filter-row';
         
-        const operatorHTML = isFirstFilter ? '' : `
-            <div class="input-field" style="margin: 0; min-width: 80px;">
-                <select class="operator-select">
-                    <option value="AND">AND</option>
-                    <option value="OR">OR</option>
-                    <option value="NOT">NOT</option>
-                </select>
-            </div>
-        `;
-        
         row.innerHTML = 
-            operatorHTML +
             '<div class="input-field" style="margin: 0; min-width: 80px;">' +
-                '<select class="operator-select browser-default">' +
+                '<select class="operator-select">' +
                     '<option value="AND">AND</option>' +
                     '<option value="OR">OR</option>' +
                     '<option value="NOT">NOT</option>' +
                 '</select>' +
             '</div>' +
             '<div class="input-field" style="margin: 0; min-width: 120px;">' +
-                '<select class="property-select browser-default">' +
+                '<select class="property-select">' +
                     '<option value="category">Categoría</option>' +
                     '<option value="status">Estado</option>' +
                     '<option value="priority">Prioridad</option>' +
                 '</select>' +
             '</div>' +
             '<div class="input-field" style="margin: 0; min-width: 150px;">' +
-                '<select class="value-select browser-default">' +
+                '<select class="value-select">' +
                     '<option value="">Seleccione un valor</option>' +
                 '</select>' +
             '</div>' +
