@@ -1,4 +1,4 @@
-// Gestor de Tareas Categóricas - TaskManagerApp
+// Gestor de Tareas Categóricas - TaskManagerApp (Materialize Version)
 
 import { StorageManager, Category, Task, Priority } from './storage.js';
 import { showAlert, showConfirm } from './ui.js';
@@ -20,6 +20,7 @@ export class TaskManagerApp {
     
     init() {
         loadTheme();
+        this.initializeMaterialize();
         this.bindEvents();
         this.initializeDefaultCategories();
         this.renderCategories();
@@ -27,6 +28,24 @@ export class TaskManagerApp {
         this.initializeDefaultPriorities();
         this.updateFilterButtonState();
         this.renderKanbanBoard();
+    }
+
+    initializeMaterialize() {
+        // Initialize Tabs
+        const tabs = document.querySelectorAll('.tabs');
+        M.Tabs.init(tabs);
+
+        // Initialize Sidenav
+        const sidenav = document.querySelectorAll('.sidenav');
+        M.Sidenav.init(sidenav);
+
+        // Initialize Modals
+        const modals = document.querySelectorAll('.modal');
+        M.Modal.init(modals);
+
+        // Initialize Selects
+        const selects = document.querySelectorAll('select');
+        M.FormSelect.init(selects);
     }
 
     initializeDefaultCategories() {
@@ -59,21 +78,44 @@ export class TaskManagerApp {
     }
     
     bindEvents() {
+        // Theme toggles
         const themeToggle = document.getElementById('theme-toggle');
+        const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+        
         if (themeToggle) {
             themeToggle.addEventListener('change', () => toggleTheme());
         }
+        if (themeToggleMobile) {
+            themeToggleMobile.addEventListener('change', () => toggleTheme());
+        }
         
-        document.getElementById('settings-btn').addEventListener('click', () => this.openSettingsModal());
+        // Settings buttons
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsBtnMobile = document.getElementById('settings-btn-mobile');
+        
+        if (settingsBtn) {
+            settingsBtn.addEventListener('click', () => this.openSettingsModal());
+        }
+        if (settingsBtnMobile) {
+            settingsBtnMobile.addEventListener('click', () => {
+                const sidenav = M.Sidenav.getInstance(document.querySelector('.sidenav'));
+                if (sidenav) sidenav.close();
+                this.openSettingsModal();
+            });
+        }
+        
         document.getElementById('factory-reset-confirm-btn').addEventListener('click', () => this.factoryReset());
         
+        // Category buttons
         document.getElementById('add-category-btn').addEventListener('click', () => this.openCategoryModal());
         document.getElementById('category-form').addEventListener('submit', (e) => this.saveCategory(e));
         
+        // Task buttons
         document.getElementById('add-task-btn').addEventListener('click', () => this.openTaskModal());
         document.getElementById('add-task-btn-kanban').addEventListener('click', () => this.openTaskModal());
         document.getElementById('task-form').addEventListener('submit', (e) => this.saveTask(e));
         
+        // Filter buttons
         const addFilterBtn = document.getElementById('add-filter-btn');
         const applyFiltersBtn = document.getElementById('apply-filters-btn');
         const toggleFiltersBtn = document.getElementById('toggle-filters-btn');
@@ -89,13 +131,20 @@ export class TaskManagerApp {
     }
 
     openSettingsModal() {
-        const modal = new bootstrap.Modal(document.getElementById('settings-modal'));
-        modal.show();
+        const modal = M.Modal.getInstance(document.getElementById('settings-modal'));
+        if (modal) {
+            modal.open();
+        } else {
+            const modalEl = document.getElementById('settings-modal');
+            const instance = M.Modal.init(modalEl);
+            instance.open();
+        }
     }
 
     factoryReset() {
-        const settingsModal = bootstrap.Modal.getInstance(document.getElementById('settings-modal'));
-        settingsModal.hide();
+        const modalEl = document.getElementById('settings-modal');
+        const modal = M.Modal.getInstance(modalEl);
+        if (modal) modal.close();
         
         setTimeout(() => {
             showConfirm(
@@ -130,8 +179,14 @@ export class TaskManagerApp {
             categoryNameInput.value = '';
         }
         
-        const modal = new bootstrap.Modal(document.getElementById('category-modal'));
-        modal.show();
+        const modalEl = document.getElementById('category-modal');
+        const modal = M.Modal.getInstance(modalEl);
+        if (modal) {
+            modal.open();
+        } else {
+            const instance = M.Modal.init(modalEl);
+            instance.open();
+        }
     }
     
     saveCategory(event) {
@@ -156,7 +211,8 @@ export class TaskManagerApp {
         
         StorageManager.saveCategories(this.categories);
         this.renderCategories();
-        bootstrap.Modal.getInstance(document.getElementById('category-modal')).hide();
+        const modal = M.Modal.getInstance(document.getElementById('category-modal'));
+        if (modal) modal.close();
     }
     
     deleteCategory(categoryId) {
@@ -210,8 +266,19 @@ export class TaskManagerApp {
             taskPrioritySelect.value = '';
         }
 
-        const modal = new bootstrap.Modal(document.getElementById('task-modal'));
-        modal.show();
+        // Re-initialize selects after populating
+        M.FormSelect.init(taskStatusSelect);
+        M.FormSelect.init(taskCategorySelect);
+        M.FormSelect.init(taskPrioritySelect);
+
+        const modalEl = document.getElementById('task-modal');
+        const modal = M.Modal.getInstance(modalEl);
+        if (modal) {
+            modal.open();
+        } else {
+            const instance = M.Modal.init(modalEl);
+            instance.open();
+        }
     }
     
     saveTask(event) {
@@ -257,7 +324,8 @@ export class TaskManagerApp {
         this.applyFilters();
         this.renderTasks();
         this.renderKanbanBoard();
-        bootstrap.Modal.getInstance(document.getElementById('task-modal')).hide();
+        const modal = M.Modal.getInstance(document.getElementById('task-modal'));
+        if (modal) modal.close();
     }
     
     deleteTask(taskId) {
@@ -278,24 +346,26 @@ export class TaskManagerApp {
         if (!categoriesList) return;
         
         if (this.categories.length === 0) {
-            categoriesList.innerHTML = '<p class="text-muted small">No hay categorías. Agrega una para comenzar.</p>';
+            categoriesList.innerHTML = '<p class="grey-text">No hay categorías. Agrega una para comenzar.</p>';
             return;
         }
         
         categoriesList.innerHTML = this.categories.map(category => `
             <div class="card mb-2">
-                <div class="card-body d-flex justify-content-between align-items-center p-2">
-                    <div>
-                        <h6 class="mb-0">${category.name}</h6>
-                        <small class="text-muted">ID: ${category.id.substring(0, 8)}...</small>
-                    </div>
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-outline-primary" onclick="app.openCategoryModal('${category.id}')">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="btn btn-outline-danger" onclick="app.deleteCategory('${category.id}')">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                <div class="card-content" style="padding: 10px;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="card-title" style="font-size: 1rem; margin-bottom: 0;">${category.name}</span>
+                            <p class="grey-text" style="font-size: 0.75rem; margin: 0;">ID: ${category.id.substring(0, 8)}...</p>
+                        </div>
+                        <div>
+                            <a class="btn-floating btn-small waves-effect waves-light blue" onclick="app.openCategoryModal('${category.id}')">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <a class="btn-floating btn-small waves-effect waves-light red ml-1" onclick="app.deleteCategory('${category.id}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -309,7 +379,7 @@ export class TaskManagerApp {
         const filteredTasks = this.filtersManager.getFilteredTasks();
         
         if (filteredTasks.length === 0) {
-            tasksList.innerHTML = '<p class="text-muted">No hay tareas que coincidan con los filtros aplicados.</p>';
+            tasksList.innerHTML = '<p class="grey-text">No hay tareas que coincidan con los filtros aplicados.</p>';
             this.updateFilterButtonState();
             return;
         }
@@ -321,25 +391,10 @@ export class TaskManagerApp {
             const priority = this.priorities.find(p => p.id === task.priorityId);
             const priorityValue = priority ? priority.value : 'Sin asignar';
             
-            // Priority badge class
-            const priorityBadgeClass = {
-                'Urgente': 'bg-danger',
-                'Importante': 'bg-warning text-dark',
-                'Deseable': 'bg-primary',
-                'Puede Esperar': 'bg-success'
-            }[priorityValue] || 'bg-secondary';
-            
-            // Status badge
+            const priorityBadgeClass = this.getPriorityBadgeClass(priorityValue);
+            const statusBadgeClass = this.getStatusBadgeClass(task.status);
             const statusText = this.getStatusText(task.status);
-            const statusBadgeClass = {
-                'backlog': 'bg-secondary',
-                'todo': 'bg-primary',
-                'in-progress': 'bg-warning text-dark',
-                'review': 'bg-info',
-                'done': 'bg-success'
-            }[task.status] || 'bg-secondary';
             
-            // Due date display
             let dueDateDisplay = '';
             if (task.dueDate) {
                 const dueDate = new Date(task.dueDate);
@@ -350,34 +405,33 @@ export class TaskManagerApp {
                 dueDateDisplay = dueDate.toLocaleDateString(undefined, options);
                 
                 if (dueDate < today && task.status !== 'done') {
-                    dueDateDisplay = `<span class="badge bg-danger">${dueDateDisplay} (Vencida)</span>`;
+                    dueDateDisplay = `<span class="chip red white-text" style="font-size: 0.75rem;">${dueDateDisplay} (Vencida)</span>`;
                 } else {
-                    dueDateDisplay = `<span class="badge bg-light text-dark">${dueDateDisplay}</span>`;
+                    dueDateDisplay = `<span class="chip grey lighten-1 white-text" style="font-size: 0.75rem;">${dueDateDisplay}</span>`;
                 }
             }
             
-            // Task completed styling
-            const completedClass = task.status === 'done' ? 'opacity-75' : '';
+            const completedClass = task.status === 'done' ? 'task-completed' : '';
             
             return `
                 <div class="card mb-2 ${completedClass}">
-                    <div class="card-body">
+                    <div class="card-content">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 class="card-title mb-0">${task.name}</h5>
-                            <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" onclick="app.openTaskModal('${task.id}')">
+                            <span class="card-title" style="margin-bottom: 0;">${task.name}</span>
+                            <div>
+                                <a class="btn-floating btn-small waves-effect waves-light blue" onclick="app.openTaskModal('${task.id}')">
                                     <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button class="btn btn-outline-danger" onclick="app.deleteTask('${task.id}')">
+                                </a>
+                                <a class="btn-floating btn-small waves-effect waves-light red ml-1" onclick="app.deleteTask('${task.id}')">
                                     <i class="fa-solid fa-trash"></i>
-                                </button>
+                                </a>
                             </div>
                         </div>
-                        ${task.description ? `<p class="card-text text-muted small">${task.description}</p>` : ''}
-                        <div class="d-flex flex-wrap gap-2 align-items-center">
-                            <span class="badge ${statusBadgeClass}">${statusText}</span>
-                            <span class="badge bg-info">${categoryName}</span>
-                            <span class="badge ${priorityBadgeClass}">${priorityValue}</span>
+                        ${task.description ? `<p class="grey-text" style="font-size: 0.9rem;">${task.description}</p>` : ''}
+                        <div class="d-flex flex-wrap" style="gap: 8px; align-items: center;">
+                            <span class="chip ${statusBadgeClass} white-text" style="font-size: 0.75rem;">${statusText}</span>
+                            <span class="chip blue-grey white-text" style="font-size: 0.75rem;">${categoryName}</span>
+                            <span class="chip ${priorityBadgeClass} white-text" style="font-size: 0.75rem;">${priorityValue}</span>
                             ${dueDateDisplay}
                         </div>
                     </div>
@@ -385,6 +439,27 @@ export class TaskManagerApp {
             `;
         }).join('');
         this.updateFilterButtonState();
+    }
+
+    getPriorityBadgeClass(priorityValue) {
+        switch (priorityValue) {
+            case 'Urgente': return 'red';
+            case 'Importante': return 'orange';
+            case 'Deseable': return 'blue';
+            case 'Puede Esperar': return 'green';
+            default: return 'grey';
+        }
+    }
+
+    getStatusBadgeClass(status) {
+        switch (status) {
+            case 'backlog': return 'grey';
+            case 'todo': return 'blue';
+            case 'in-progress': return 'orange';
+            case 'review': return 'purple';
+            case 'done': return 'green';
+            default: return 'grey';
+        }
     }
 
     renderKanbanBoard() {
@@ -407,12 +482,13 @@ export class TaskManagerApp {
                 <div class="kanban-column" data-status="${column.id}">
                     <div class="kanban-column-header">
                         <h6 class="mb-0">${column.title}</h6>
-                        <span class="badge bg-secondary">${columnTasks.length}</span>
+                        <span class="chip grey lighten-2" style="font-size: 0.75rem;">${columnTasks.length}</span>
                     </div>
                     <div class="kanban-column-content"
                          ondragover="app.onDragOver(event)"
+                         ondragleave="app.onDragLeave(event)"
                          ondrop="app.onDrop(event, '${column.id}')">
-                        ${tasksHtml || '<p class="text-muted small text-center mt-2">Sin tareas</p>'}
+                        ${tasksHtml || '<p class="grey-text center-align" style="margin-top: 20px;">Sin tareas</p>'}
                     </div>
                 </div>
             `;
@@ -422,13 +498,7 @@ export class TaskManagerApp {
     renderKanbanCard(task) {
         const priority = this.priorities.find(p => p.id === task.priorityId);
         const priorityValue = priority ? priority.value : 'Sin asignar';
-
-        const priorityBadgeClass = {
-            'Urgente': 'bg-danger',
-            'Importante': 'bg-warning text-dark',
-            'Deseable': 'bg-primary',
-            'Puede Esperar': 'bg-success'
-        }[priorityValue] || 'bg-secondary';
+        const priorityBadgeClass = this.getPriorityBadgeClass(priorityValue);
 
         let overdueClass = '';
         let dueDateHtml = '';
@@ -442,9 +512,9 @@ export class TaskManagerApp {
 
             if (dueDate < today && task.status !== 'done') {
                 overdueClass = 'kanban-card-overdue';
-                dueDateHtml = `<small class="text-danger"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+                dueDateHtml = `<small class="red-text"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
             } else {
-                dueDateHtml = `<small class="text-muted"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+                dueDateHtml = `<small class="grey-text"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
             }
         }
 
@@ -457,7 +527,7 @@ export class TaskManagerApp {
                 <div class="kanban-card-title">${task.name}</div>
                 ${task.description ? `<div class="kanban-card-desc">${task.description}</div>` : ''}
                 <div class="kanban-card-footer">
-                    <span class="badge ${priorityBadgeClass}">${priorityValue}</span>
+                    <span class="chip ${priorityBadgeClass} white-text" style="font-size: 0.7rem;">${priorityValue}</span>
                     ${dueDateHtml}
                 </div>
             </div>
@@ -472,6 +542,10 @@ export class TaskManagerApp {
     onDragOver(event) {
         event.preventDefault();
         event.currentTarget.classList.add('kanban-column-dragover');
+    }
+
+    onDragLeave(event) {
+        event.currentTarget.classList.remove('kanban-column-dragover');
     }
 
     onDrop(event, newStatus) {
@@ -509,6 +583,9 @@ export class TaskManagerApp {
         document.getElementById('task-details-category').textContent = category ? category.name : 'Sin categoría';
         document.getElementById('task-details-priority').textContent = priority ? priority.value : 'Sin asignar';
 
+        const dueDateEl = document.getElementById('task-details-due-date');
+        dueDateEl.classList.remove('red-text');
+        
         let dueDateText = 'Sin fecha límite';
         if (task.dueDate) {
             const dueDate = new Date(task.dueDate);
@@ -519,21 +596,26 @@ export class TaskManagerApp {
             today.setHours(0, 0, 0, 0);
             if (dueDate < today && task.status !== 'done') {
                 dueDateText += ' (Vencida)';
-                document.getElementById('task-details-due-date').classList.add('text-danger');
-            } else {
-                document.getElementById('task-details-due-date').classList.remove('text-danger');
+                dueDateEl.classList.add('red-text');
             }
         }
-        document.getElementById('task-details-due-date').textContent = dueDateText;
+        dueDateEl.textContent = dueDateText;
 
         const editBtn = document.getElementById('task-details-edit-btn');
         editBtn.onclick = () => {
-            bootstrap.Modal.getInstance(document.getElementById('task-details-modal')).hide();
+            const modal = M.Modal.getInstance(document.getElementById('task-details-modal'));
+            if (modal) modal.close();
             setTimeout(() => this.openTaskModal(taskId), 150);
         };
 
-        const modal = new bootstrap.Modal(document.getElementById('task-details-modal'));
-        modal.show();
+        const modalEl = document.getElementById('task-details-modal');
+        const modal = M.Modal.getInstance(modalEl);
+        if (modal) {
+            modal.open();
+        } else {
+            const instance = M.Modal.init(modalEl);
+            instance.open();
+        }
     }
 
     populateCategoryDropdown(dropdownElement) {
@@ -549,7 +631,7 @@ export class TaskManagerApp {
             dropdownElement.appendChild(option);
         });
         
-        if (this.categories.some(cat => cat.id === selectedValue)) {
+        if (selectedValue && this.categories.some(cat => cat.id === selectedValue)) {
             dropdownElement.value = selectedValue;
         }
     }
@@ -567,25 +649,19 @@ export class TaskManagerApp {
             dropdownElement.appendChild(option);
         });
         
-        if (this.priorities.some(p => p.id === selectedValue)) {
+        if (selectedValue && this.priorities.some(p => p.id === selectedValue)) {
             dropdownElement.value = selectedValue;
         }
     }
     
     getStatusText(status) {
         switch (status) {
-            case 'backlog':
-                return 'Backlog / Pendientes';
-            case 'todo':
-                return 'Por hacer';
-            case 'in-progress':
-                return 'En progreso';
-            case 'review':
-                return 'En revisión';
-            case 'done':
-                return 'Terminado';
-            default:
-                return status;
+            case 'backlog': return 'Backlog / Pendientes';
+            case 'todo': return 'Por hacer';
+            case 'in-progress': return 'En progreso';
+            case 'review': return 'En revisión';
+            case 'done': return 'Terminado';
+            default: return status;
         }
     }
 

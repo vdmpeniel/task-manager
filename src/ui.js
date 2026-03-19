@@ -1,4 +1,4 @@
-// UI Modal Functions - Bootstrap Version
+// UI Modal Functions - Materialize Version
 
 let pendingConfirmCallback = null;
 let pendingCancelCallback = null;
@@ -10,14 +10,21 @@ export function showAlert(message) {
     const buttonsEl = document.getElementById('generic-modal-buttons');
     const iconEl = document.getElementById('generic-modal-icon');
     
-    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation text-warning fa-2x"></i>';
+    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation yellow-text text-darken-2 fa-3x"></i>';
     if (messageEl) messageEl.textContent = message;
     if (buttonsEl) {
-        buttonsEl.innerHTML = '<button class="btn btn-primary" data-bs-dismiss="modal">OK</button>';
+        buttonsEl.innerHTML = '<a href="#!" class="modal-close waves-effect waves-green btn">OK</a>';
     }
     
-    genericModalInstance = new bootstrap.Modal(modal);
-    genericModalInstance.show();
+    if (genericModalInstance) {
+        genericModalInstance.destroy();
+    }
+    genericModalInstance = M.Modal.init(modal, {
+        dismissible: true,
+        inDuration: 250,
+        outDuration: 250
+    });
+    genericModalInstance.open();
 }
 
 export function showConfirm(message, onConfirm, confirmText = 'Aceptar', onCancel = null) {
@@ -29,12 +36,12 @@ export function showConfirm(message, onConfirm, confirmText = 'Aceptar', onCance
     pendingConfirmCallback = onConfirm;
     pendingCancelCallback = onCancel;
     
-    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-question text-primary fa-2x"></i>';
+    if (iconEl) iconEl.innerHTML = '<i class="fa-solid fa-circle-question blue-text fa-3x"></i>';
     if (messageEl) messageEl.textContent = message;
     if (buttonsEl) {
         buttonsEl.innerHTML = `
-            <button class="btn btn-secondary" data-bs-dismiss="modal" id="confirm-cancel-btn">Cancelar</button>
-            <button class="btn btn-primary" id="confirm-ok-btn">${confirmText}</button>
+            <a href="#!" class="modal-close waves-effect waves-red btn grey" id="confirm-cancel-btn">Cancelar</a>
+            <a href="#!" class="waves-effect waves-green btn" id="confirm-ok-btn">${confirmText}</a>
         `;
     }
     
@@ -43,24 +50,29 @@ export function showConfirm(message, onConfirm, confirmText = 'Aceptar', onCance
         okBtn.onclick = confirmAction;
     }
     
-    genericModalInstance = new bootstrap.Modal(modal);
-    
-    modal.addEventListener('hidden.bs.modal', function handler() {
-        modal.removeEventListener('hidden.bs.modal', handler);
-        if (pendingCancelCallback && !pendingConfirmCallback) {
-            const cb = pendingCancelCallback;
-            pendingCancelCallback = null;
-            cb();
+    if (genericModalInstance) {
+        genericModalInstance.destroy();
+    }
+    genericModalInstance = M.Modal.init(modal, {
+        dismissible: true,
+        inDuration: 250,
+        outDuration: 250,
+        onCloseEnd: () => {
+            if (pendingCancelCallback && !pendingConfirmCallback) {
+                const cb = pendingCancelCallback;
+                pendingCancelCallback = null;
+                cb();
+            }
+            pendingConfirmCallback = null;
         }
-        pendingConfirmCallback = null;
     });
     
-    genericModalInstance.show();
+    genericModalInstance.open();
 }
 
 export function closeGenericModal() {
     if (genericModalInstance) {
-        genericModalInstance.hide();
+        genericModalInstance.close();
     }
     pendingConfirmCallback = null;
 }

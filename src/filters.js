@@ -29,6 +29,7 @@ export class FiltersManager {
         if (!valueSelect) return;
 
         const options = this.getFilterOptionsForProperty(property);
+        const selectedValue = valueSelect.value;
 
         valueSelect.innerHTML = '<option value="">Seleccione un valor</option>';
 
@@ -38,6 +39,9 @@ export class FiltersManager {
             optionElement.textContent = option.label;
             valueSelect.appendChild(optionElement);
         });
+
+        // Reinitialize Materialize select
+        M.FormSelect.init(valueSelect);
     }
 
     addFilterRow() {
@@ -50,29 +54,39 @@ export class FiltersManager {
         row.className = 'filter-row';
         
         const operatorHTML = isFirstFilter ? '' : `
-            <select class="form-select form-select-sm operator-select">
-                <option value="AND">AND</option>
-                <option value="OR">OR</option>
-                <option value="NOT">NOT</option>
-            </select>
+            <div class="input-field" style="margin: 0; min-width: 80px;">
+                <select class="operator-select">
+                    <option value="AND">AND</option>
+                    <option value="OR">OR</option>
+                    <option value="NOT">NOT</option>
+                </select>
+            </div>
         `;
         
         row.innerHTML = 
             operatorHTML +
-            '<select class="form-select form-select-sm operator-select">' +
-                '<option value="AND">AND</option>' +
-                '<option value="OR">OR</option>' +
-                '<option value="NOT">NOT</option>' +
-            '</select>' +
-            '<select class="form-select form-select-sm property-select">' +
-                '<option value="category">Categoría</option>' +
-                '<option value="status">Estado</option>' +
-                '<option value="priority">Prioridad</option>' +
-            '</select>' +
-            '<select class="form-select form-select-sm value-select">' +
-                '<option value="">Seleccione un valor</option>' +
-            '</select>' +
-            '<button class="btn btn-sm btn-outline-danger remove-filter-btn"><i class="fa-solid fa-times"></i></button>';
+            '<div class="input-field" style="margin: 0; min-width: 80px;">' +
+                '<select class="operator-select browser-default">' +
+                    '<option value="AND">AND</option>' +
+                    '<option value="OR">OR</option>' +
+                    '<option value="NOT">NOT</option>' +
+                '</select>' +
+            '</div>' +
+            '<div class="input-field" style="margin: 0; min-width: 120px;">' +
+                '<select class="property-select browser-default">' +
+                    '<option value="category">Categoría</option>' +
+                    '<option value="status">Estado</option>' +
+                    '<option value="priority">Prioridad</option>' +
+                '</select>' +
+            '</div>' +
+            '<div class="input-field" style="margin: 0; min-width: 150px;">' +
+                '<select class="value-select browser-default">' +
+                    '<option value="">Seleccione un valor</option>' +
+                '</select>' +
+            '</div>' +
+            '<a class="btn-floating btn-small waves-effect waves-light red remove-filter-btn" style="margin-top: 10px;">' +
+                '<i class="fa-solid fa-times"></i>' +
+            '</a>';
 
         container.appendChild(row);
 
@@ -81,7 +95,9 @@ export class FiltersManager {
         const operatorSelect = row.querySelector('.operator-select');
         const removeBtn = row.querySelector('.remove-filter-btn');
 
+        // Initialize Materialize select
         if (propertySelect) {
+            M.FormSelect.init(propertySelect);
             propertySelect.addEventListener('change', () => {
                 this.updateFilterValueSelect(propertySelect.value, valueSelect);
                 this.app.updateFilterButtonState();
@@ -90,12 +106,14 @@ export class FiltersManager {
         }
 
         if (valueSelect) {
+            M.FormSelect.init(valueSelect);
             valueSelect.addEventListener('change', () => {
                 this.app.updateFilterButtonState();
             });
         }
 
         if (operatorSelect) {
+            M.FormSelect.init(operatorSelect);
             operatorSelect.addEventListener('change', () => {
                 this.app.updateFilterButtonState();
             });
