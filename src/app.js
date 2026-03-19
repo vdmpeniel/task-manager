@@ -21,10 +21,27 @@ export class TaskManagerApp {
     init() {
         loadTheme();
         this.bindEvents();
+        this.initializeDefaultCategories();
         this.renderCategories();
         this.renderTasks();
         this.initializeDefaultPriorities();
         this.updateFilterButtonState();
+    }
+
+    initializeDefaultCategories() {
+        if (this.categories.length === 0) {
+            const defaultCategories = [
+                new Category('cat1', 'Domestica'),
+                new Category('cat2', 'Tecnica'),
+                new Category('cat3', 'Diligencia'),
+                new Category('cat4', 'Legal'),
+                new Category('cat5', 'Familiar'),
+                new Category('cat6', 'Personal'),
+                new Category('cat7', 'Trabajo')
+            ];
+            this.categories = defaultCategories;
+            StorageManager.saveCategories(this.categories);
+        }
     }
 
     initializeDefaultPriorities() {
