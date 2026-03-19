@@ -1,6 +1,13 @@
 /* Custom Styles for Bootstrap Task Manager */
 /* Most styles are handled by Bootstrap, these are custom additions */
 
+/* Force Bootstrap select styling (override macOS native select) */
+.form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
 /* Navbar light theme - dark text/icons */
 .navbar[data-bs-theme="light"] {
     background-color: #f8f9fa !important;
