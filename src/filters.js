@@ -73,7 +73,7 @@ export class FiltersManager {
                     '<option value="">Seleccione un valor</option>' +
                 '</select>' +
             '</div>' +
-            '<a class="btn-floating btn-small waves-effect waves-light red remove-filter-btn" style="margin-top: 10px;">' +
+            '<a class="btn-floating btn-small waves-effect waves-light red remove-filter-btn" style="margin-top: 10px; margin-left: 10px;">' +
                 '<i class="fa-solid fa-times"></i>' +
             '</a>';
 
