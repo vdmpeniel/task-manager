@@ -78,12 +78,12 @@ export class TaskManagerApp {
     }
 
     positionDropdowns() {
-        const dropdowns = document.querySelectorAll('.dropdown-content');
+        const dropdowns = document.querySelectorAll('.dropdown-content.active');
         dropdowns.forEach(dropdown => {
             const select = dropdown.previousElementSibling;
             if (select && select.tagName === 'SELECT') {
                 const rect = select.getBoundingClientRect();
-                dropdown.style.top = `${rect.bottom + 4}px`;
+                dropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
                 dropdown.style.left = `${rect.left}px`;
                 dropdown.style.width = `${rect.width}px`;
             }
