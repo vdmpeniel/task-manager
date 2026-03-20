@@ -108,9 +108,13 @@ main {
 
 .nav-wrapper .brand-logo {
     color: var(--navbar-text) !important;
-    font-size: 1rem !important;
+    font-size: var(--icon-size) !important;
     height: var(--navbar-h) !important;
     line-height: var(--navbar-h) !important;
+}
+
+.nav-wrapper .brand-logo i {
+    font-size: var(--icon-size) !important;
 }
 
 .nav-wrapper .sidenav-trigger {
@@ -156,8 +160,10 @@ main {
     gap: 6px;
     padding: 3px 10px;
     border: 1px solid rgba(255, 255, 255, 0.3);
+
+    height: 60px;
     border-radius: 50px;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0);
 }
 
 body.dark-theme .theme-switch-wrapper {
@@ -891,4 +897,19 @@ div.modal .modal-footer .btn-flat {
 /* Navbar settings button */
 #settings-btn i {
     font-size: var(--icon-size) !important;
+}
+
+/* Edit/Delete icon buttons */
+.btn-flat i,
+a.btn-flat i {
+    font-size: var(--icon-size) !important;
+}
+
+.card .btn-flat {
+    padding: 4px !important;
+    min-width: auto !important;
+}
+
+.card .btn-flat i {
+    margin: 0 !important;
 }
