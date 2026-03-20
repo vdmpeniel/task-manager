@@ -423,6 +423,11 @@ body:not(.dark-theme) .theme-icon-dark {
 /* ============================================
    Form Input Styles
    ============================================ */
+.input-field input[type="text"],
+.input-field textarea {
+    color: var(--text-primary) !important;
+}
+
 .input-field input[type="text"]:focus,
 .input-field textarea:focus,
 .input-field input[type="date"]:focus {
