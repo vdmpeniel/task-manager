@@ -141,7 +141,7 @@ body.dark-theme .theme-switch-wrapper {
 /* Theme icon - sun in dark mode, moon in light mode */
 .theme-icon {
     font-size: 1rem;
-    color: #7986cb;
+    color: #ffffff;
 }
 
 body.dark-theme .theme-icon {
@@ -149,7 +149,7 @@ body.dark-theme .theme-icon {
 }
 
 body:not(.dark-theme) .theme-icon {
-    color: #7986cb !important;
+    color: #ffffff !important;
 }
 
 /* Materialize switch override */
