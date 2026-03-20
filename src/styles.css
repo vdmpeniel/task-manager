@@ -110,27 +110,33 @@ main {
    Theme Toggle Styles
    ============================================ */
 .theme-toggle-container {
-    display: flex;
-    align-items: center;
-    padding: 0 10px;
-    height: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 0;
+    height: 60px;
+    
 }
 
 .theme-toggle-container-mobile {
     display: flex;
     align-items: center;
-    padding: 10px 20px;
+    padding: 0 0;
 }
 
 /* Pill-shaped container for theme switch */
 .theme-switch-wrapper {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 12px;
+    gap: 10px;
+    padding: 0px 12px;
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50px;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, );
+
+
+    padding-bottom: 3px;
+    height: 35px;
 }
 
 body.dark-theme .theme-switch-wrapper {
@@ -140,6 +146,7 @@ body.dark-theme .theme-switch-wrapper {
 
 /* Theme icon - sun in dark mode, moon in light mode */
 .theme-icon {
+    margin-top: 2px;
     font-size: 1rem;
     color: #ffffff;
 }
