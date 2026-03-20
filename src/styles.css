@@ -110,11 +110,13 @@ main {
     color: var(--navbar-text) !important;
     font-size: var(--icon-size) !important;
     height: var(--navbar-h) !important;
-    line-height: var(--navbar-h) !important;
+    display: flex !important;
+    align-items: center !important;
 }
 
 .nav-wrapper .brand-logo i {
     font-size: var(--icon-size) !important;
+    vertical-align: middle !important;
 }
 
 .nav-wrapper .sidenav-trigger {
