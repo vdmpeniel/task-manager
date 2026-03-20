@@ -575,7 +575,10 @@ div.modal .modal-footer {
     gap: 10px;
     padding: 10px 24px 20px 24px !important;
     height: auto !important;
-    position: relative !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
 }
 
 .modal .modal-footer .btn,
