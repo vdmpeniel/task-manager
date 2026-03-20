@@ -113,6 +113,7 @@ main {
     display: flex;
     align-items: center;
     padding: 0 10px;
+    height: 100%;
 }
 
 .theme-toggle-container-mobile {
@@ -123,10 +124,10 @@ main {
 
 /* Pill-shaped container for theme switch */
 .theme-switch-wrapper {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px;
+    padding: 4px 12px;
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50px;
     background-color: rgba(0, 0, 0, 0.1);
@@ -140,6 +141,7 @@ body.dark-theme .theme-switch-wrapper {
 /* Theme icon - sun in dark mode, moon in light mode */
 .theme-icon {
     font-size: 1rem;
+    color: #7986cb;
 }
 
 body.dark-theme .theme-icon {
@@ -160,7 +162,7 @@ body:not(.dark-theme) .theme-icon {
     margin: 0;
 }
 
-.theme-switch-wrapper .lever {
+.theme-switch-wrapper .switch .lever {
     margin: 0;
 }
 

@@ -1,10 +1,20 @@
 // Theme Functions - Materialize Dark Mode Support
 
 function setTheme(theme) {
+    const themeIcons = document.querySelectorAll('.theme-icon');
+    
     if (theme === 'dark') {
         document.body.classList.add('dark-theme');
+        themeIcons.forEach(icon => {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        });
     } else {
         document.body.classList.remove('dark-theme');
+        themeIcons.forEach(icon => {
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+        });
     }
 }
 
