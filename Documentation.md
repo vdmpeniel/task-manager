@@ -14,6 +14,7 @@
 10. [Decisiones de Diseño](#decisiones-de-diseño)
 11. [Estructura de Datos](#estructura-de-datos)
 12. [Notas de Desarrollo](#notas-de-desarrollo)
+13. [Unit Testing con Vitest](#unit-testing-con-vitest)
 
 ---
 
@@ -70,6 +71,7 @@ task_manager/
 ├── index.html                  # HTML principal
 ├── package.json               # Configuración npm
 ├── vite.config.js            # Configuración de Vite
+├── vitest.config.js          # Configuración de Vitest
 ├── app.py                    # Servidor Flask
 ├── requirements.txt          # Dependencias Python
 ├── src/
@@ -80,6 +82,16 @@ task_manager/
 │   ├── filters.js           # FiltersManager con lógica AND/OR/NOT
 │   ├── theme.js            # Funciones de cambio de tema
 │   └── styles.css         # Estilos personalizados
+├── tests/                   # Tests unitarios
+│   ├── setup.js            # Setup global de tests
+│   ├── mocks/
+│   │   ├── localStorage.js # Mock de localStorage
+│   │   └── materialize.js # Mock de Materialize
+│   ├── storage.test.js     # Tests de storage.js
+│   ├── filters.test.js     # Tests de filters.js
+│   ├── app.test.js         # Tests de app.js
+│   ├── theme.test.js       # Tests de theme.js
+│   └── ui.test.js          # Tests de ui.js
 ├── venv/                    # Entorno virtual Python
 └── node_modules/           # Paquetes npm
 ```
@@ -607,6 +619,307 @@ git push origin using-materialize-ui
 
 ---
 
+## Unit Testing con Vitest
+
+### Introducción
+
+El proyecto incluye un sistema completo de unit testing utilizando **Vitest**, un framework de testing moderno y rápido compatible con Vite.
+
+### Stack Tecnológico de Testing
+
+| Tecnología | Propósito |
+|------------|-----------|
+| **Vitest** | Framework de testing (similar a Jest pero optimizado para Vite) |
+| **jsdom** | Simulación del DOM del navegador para tests |
+| **@vitest/coverage-v8** | Generación de reportes de cobertura de código |
+
+### Scripts Disponibles
+
+```bash
+# Ejecutar tests una vez
+npm test
+
+# Modo watch (re-ejecuta tests automáticamente al guardar)
+npm run test:watch
+
+# Generar reporte de cobertura de código
+npm run test:coverage
+```
+
+#### Descripción Detallada de Scripts
+
+| Script | Descripción | Uso |
+|--------|-------------|-----|
+| `npm test` | Ejecuta todos los tests una sola vez y muestra los resultados | Para CI/CD o verificación rápida |
+| `npm run test:watch` | Ejecuta tests en modo interactivo, re-ejecuta al detectar cambios | Durante desarrollo activo |
+| `npm run test:coverage` | Genera reporte de cobertura en HTML y texto | Para ver qué código está testeado |
+
+### Estructura de Archivos de Tests
+
+```
+tests/
+├── setup.js                  # Configuración global (se ejecuta antes de cada test)
+├── mocks/
+│   ├── localStorage.js     # Mock de localStorage para entorno Node.js
+│   └── materialize.js     # Mock del objeto global M de Materialize
+├── storage.test.js         # Tests para storage.js (17 tests)
+├── filters.test.js         # Tests para filters.js (12 tests)
+├── app.test.js            # Tests para app.js - helpers puros (17 tests)
+├── theme.test.js          # Tests para theme.js (8 tests)
+└── ui.test.js             # Tests para ui.js (9 tests)
+```
+
+### Configuración de Vitest (vitest.config.js)
+
+```javascript
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+    test: {
+        environment: 'jsdom',           // Usa jsdom para simular el DOM
+        globals: true,                 // Funciones globales como describe, test, expect
+        setupFiles: ['./tests/setup.js'],  // Archivo de setup global
+        include: ['tests/**/*.test.js'],    // Patrón para encontrar tests
+        coverage: {
+            provider: 'v8',            // Provider de coverage
+            reporter: ['text', 'html'], // Formato del reporte
+            include: ['src/**/*.js'],   // Archivos a incluir en coverage
+            exclude: ['src/main.js']    // Archivos a excluir
+        }
+    }
+});
+```
+
+### Mocks Implementados
+
+#### Mock de localStorage
+
+El mock de localStorage permite ejecutar tests en Node.js sin necesidad del navegador:
+
+```javascript
+// tests/mocks/localStorage.js
+let store = {};
+
+export const localStorageMock = {
+    getItem: (key) => store[key] !== undefined ? store[key] : null,
+    setItem: (key, value) => { store[key] = String(value); },
+    removeItem: (key) => { delete store[key]; },
+    clear: () => { store = {}; }
+};
+```
+
+#### Mock de Materialize
+
+Simula el objeto global `M` de Materialize CSS:
+
+```javascript
+// tests/mocks/materialize.js
+export const materializeMock = {
+    Tabs: {
+        init: () => ({ destroy: () => {} })
+    },
+    Sidenav: {
+        init: () => ({ destroy: () => {} })
+    },
+    Modal: {
+        init: () => ({ open: () => {}, close: () => {}, destroy: () => {} })
+    },
+    FormSelect: {
+        init: () => ({ destroy: () => {} })
+    }
+};
+```
+
+### Setup Global (tests/setup.js)
+
+El archivo `setup.js` se ejecuta antes de cada test para configurar el entorno:
+
+```javascript
+import { localStorageMock, resetLocalStorage } from './mocks/localStorage.js';
+import { materializeMock, createModalMock } from './mocks/materialize.js';
+
+beforeEach(() => {
+    resetLocalStorage();           // Limpia localStorage
+    global.localStorage = localStorageMock;  // Asigna mock
+    global.M = materializeMock;    // Asigna mock de Materialize
+    
+    document.body.innerHTML = '';  // Limpia el DOM
+    document.body.className = '';  // Limpia clases
+    
+    // Mock del modal
+    global.M.Modal.getInstance = () => createModalMock();
+});
+```
+
+### Tipos de Tests Implementados
+
+#### 1. Tests de Storage (storage.test.js)
+
+Prueban los modelos de datos y la persistencia en localStorage:
+
+```javascript
+describe('storage.js', () => {
+    describe('Category', () => {
+        test('crea instancia con id y name', () => {
+            const category = new Category('cat-1', 'Trabajo');
+            expect(category.id).toBe('cat-1');
+            expect(category.name).toBe('Trabajo');
+        });
+    });
+
+    describe('StorageManager', () => {
+        test('getCategories devuelve array vacío inicialmente', () => {
+            const categories = StorageManager.getCategories();
+            expect(Array.isArray(categories)).toBe(true);
+        });
+    });
+});
+```
+
+#### 2. Tests de Filters (filters.test.js)
+
+Prueban la lógica de filtrado avanzado:
+
+```javascript
+describe('filters.js', () => {
+    describe('getFilterOptionsForProperty', () => {
+        test('devuelve opciones de categorías correctamente', () => {
+            const options = filtersManager.getFilterOptionsForProperty('category');
+            expect(options[0].id).toBe('1');
+        });
+    });
+});
+```
+
+#### 3. Tests de App (app.test.js)
+
+Prueban funciones puras del componente principal:
+
+```javascript
+describe('app.js - getStatusBadgeClass', () => {
+    test('devuelve "grey" para backlog', () => {
+        expect(getStatusBadgeClass('backlog')).toBe('grey');
+    });
+
+    test('devuelve "green" para done', () => {
+        expect(getStatusBadgeClass('done')).toBe('green');
+    });
+});
+```
+
+#### 4. Tests de Theme (theme.test.js)
+
+Prueban el sistema de cambio de tema:
+
+```javascript
+describe('theme.js', () => {
+    test('carga tema oscuro desde localStorage', () => {
+        localStorage.setItem('theme', 'dark');
+        loadTheme();
+        expect(document.body.classList.contains('dark-theme')).toBe(true);
+    });
+
+    test('toggle de light a dark', () => {
+        toggleTheme();
+        expect(localStorage.getItem('theme')).toBe('dark');
+    });
+});
+```
+
+#### 5. Tests de UI (ui.test.js)
+
+Prueban las funciones de modales:
+
+```javascript
+describe('ui.js', () => {
+    test('showAlert existe y no lanza errores', () => {
+        expect(() => showAlert('Test')).not.toThrow();
+    });
+});
+```
+
+### Cobertura de Tests Actual
+
+| Archivo | Tests | Estado |
+|---------|-------|--------|
+| `storage.js` | 17 tests | ✅ Pasando |
+| `filters.js` | 12 tests | ✅ Pasando |
+| `app.js` | 17 tests | ✅ Pasando |
+| `theme.js` | 8 tests | ✅ Pasando |
+| `ui.js` | 9 tests | ✅ Pasando |
+| **Total** | **63 tests** | **✅ Todos pasando** |
+
+### Cómo Escribir Nuevos Tests
+
+1. **Crear archivo de test**: `tests/nuevo.test.js`
+
+2. **Importar dependencias**:
+```javascript
+import { describe, test, expect, beforeEach } from 'vitest';
+```
+
+3. **Escribir tests**:
+```javascript
+describe('Mi Modulo', () => {
+    beforeEach(() => {
+        // Setup antes de cada test
+    });
+
+    test('descripción del test', () => {
+        const resultado = miFuncion(parametros);
+        expect(resultado).toBe(valorEsperado);
+    });
+});
+```
+
+4. **Ejecutar tests**:
+```bash
+npm test
+```
+
+### Comandos Útiles
+
+```bash
+# Ejecutar un archivo específico
+npx vitest run tests/storage.test.js
+
+# Ejecutar con coverage detallado
+npx vitest run --coverage
+
+# Ver ayuda de CLI
+npx vitest --help
+```
+
+### Mejores Prácticas
+
+1. **Tests independientes**: Cada test debe poder ejecutarse solo
+2. **Nombres descriptivos**: Usar nombres que expliquen qué se prueba
+3. **AAA Pattern**: Arrange (preparar), Act (ejecutar), Assert (verificar)
+4. **Un solo assertion por test**: Facilita el diagnóstico de fallos
+5. **Mocks necesarios**: No probar dependencias externas
+
+### Integración con CI/CD (Futuro)
+
+Para agregar tests automáticos en GitHub Actions:
+
+```yaml
+# .github/workflows/test.yml
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - run: npm install
+      - run: npm test
+```
+
+---
+
 *Documentación creada: Marzo 2026*  
-*Versión del proyecto: 1.0.0*  
-*Última actualización: Sistema de filtros y UI reducida*
+*Versión del proyecto: 1.1.0*  
+*Última actualización: Unit Testing con Vitest (63 tests)*
