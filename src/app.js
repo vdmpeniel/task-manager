@@ -512,9 +512,9 @@ export class TaskManagerApp {
 
             if (dueDate < today && task.status !== 'done') {
                 overdueClass = 'kanban-card-overdue';
-                dueDateHtml = `<small class="red-text"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+                dueDateHtml = `<small class="red-text"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i>${formattedDate}</small>`;
             } else {
-                dueDateHtml = `<small class="grey-text"><i class="fa-solid fa-clock me-1"></i>${formattedDate}</small>`;
+                dueDateHtml = `<small class="grey-text"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i>${formattedDate}</small>`;
             }
         }
 

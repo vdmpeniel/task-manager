@@ -51,10 +51,11 @@ export class FiltersManager {
         const isFirstFilter = container.querySelectorAll('.filter-row').length === 0;
         
         const row = document.createElement('div');
-        row.className = 'filter-row';
+        row.className = 'filter-row row';
         
-        const operatorHTML = isFirstFilter ? '' : 
-            '<div class="input-field" style="margin: 0; min-width: 80px;">' +
+        const operatorHTML = isFirstFilter ? 
+            '<div class="operator-select-wrapper"></div>' : 
+            '<div class="operator-select-wrapper input-field" style="margin: 0; min-width: 80px;">' +
                 '<select class="operator-select">' +
                     '<option value="AND">AND</option>' +
                     '<option value="OR">OR</option>' +
@@ -63,22 +64,30 @@ export class FiltersManager {
             '</div>';
         
         row.innerHTML = 
-            operatorHTML +
-            '<div class="input-field" style="margin: 0; min-width: 120px;">' +
-                '<select class="property-select">' +
-                    '<option value="category">Categoría</option>' +
-                    '<option value="status">Estado</option>' +
-                    '<option value="priority">Prioridad</option>' +
-                '</select>' +
+            '<div class="col s3">' +
+                operatorHTML +
             '</div>' +
-            '<div class="input-field" style="margin: 0; min-width: 150px;">' +
-                '<select class="value-select">' +
-                    '<option value="">Seleccione un valor</option>' +
-                '</select>' +
+            '<div class="col s3">' +
+                '<div class="input-field" style="margin: 0;">' +
+                    '<select class="property-select">' +
+                        '<option value="category">Categoría</option>' +
+                        '<option value="status">Estado</option>' +
+                        '<option value="priority">Prioridad</option>' +
+                    '</select>' +
+                '</div>' +
             '</div>' +
-            '<a class="btn-floating btn-small waves-effect waves-light red remove-filter-btn" style="margin-top: 10px; margin-left: 10px;">' +
-                '<i class="fa-solid fa-times"></i>' +
-            '</a>';
+            '<div class="col s4">' +
+                '<div class="input-field" style="margin: 0;">' +
+                    '<select class="value-select">' +
+                        '<option value="">Seleccione un valor</option>' +
+                    '</select>' +
+                '</div>' +
+            '</div>' +
+            '<div class="col s2" style="display: flex; justify-content: center;">' +
+                '<a class="btn-floating btn-tiny waves-effect waves-light red remove-filter-btn">' +
+                    '<i class="fa-solid fa-times"></i>' +
+                '</a>' +
+            '</div>';
 
         container.appendChild(row);
 
