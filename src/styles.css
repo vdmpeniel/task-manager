@@ -294,6 +294,13 @@ div.filter-row:first-child .operator-select {
     overflow: hidden !important;
 }
 
+/* Dropdown width matches select field */
+.filter-row .dropdown-content {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+}
+
 /* ============================================
    Kanban Board
    ============================================ */
