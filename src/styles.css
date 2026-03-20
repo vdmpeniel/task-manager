@@ -280,8 +280,18 @@ div.filter-row .input-field {
 }
 
 /* Hide operator select from first filter row */
-.filter-row:first-child .operator-select {
+#filter-rows-container .filter-row:first-child .operator-select,
+.filter-row:first-child .operator-select,
+div.filter-row:first-child .operator-select {
     display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
 }
 
 /* ============================================
