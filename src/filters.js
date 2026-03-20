@@ -53,14 +53,17 @@ export class FiltersManager {
         const row = document.createElement('div');
         row.className = 'filter-row';
         
-        row.innerHTML = 
+        const operatorHTML = isFirstFilter ? '' : 
             '<div class="input-field" style="margin: 0; min-width: 80px;">' +
                 '<select class="operator-select">' +
                     '<option value="AND">AND</option>' +
                     '<option value="OR">OR</option>' +
                     '<option value="NOT">NOT</option>' +
                 '</select>' +
-            '</div>' +
+            '</div>';
+        
+        row.innerHTML = 
+            operatorHTML +
             '<div class="input-field" style="margin: 0; min-width: 120px;">' +
                 '<select class="property-select">' +
                     '<option value="category">Categoría</option>' +
@@ -106,6 +109,9 @@ export class FiltersManager {
             operatorSelect.addEventListener('change', () => {
                 this.app.updateFilterButtonState();
             });
+        } else {
+            // First filter - initialize with no operator
+            row.dataset.firstFilter = 'true';
         }
 
         if (removeBtn) {
