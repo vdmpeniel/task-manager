@@ -542,6 +542,7 @@ body.dark-theme .dropdown-content {
 .modal {
     background-color: var(--card-bg) !important;
     border-radius: 8px;
+    overflow: visible !important;
 }
 
 .modal .modal-content {
