@@ -1,4 +1,5 @@
 /* Custom Styles for Materialize Task Manager */
+/* UI Reducida al 75% (25% mas pequena) */
 
 /* ============================================
    CSS Custom Properties for Theming
@@ -33,6 +34,19 @@
     --collection-item-bg: #ffffff;
     --filter-panel-bg: #f5f5f5;
     --completed-opacity: 0.7;
+    
+    /* Reducido 25% */
+    --font-base: 12px;
+    --font-sm: 10px;
+    --font-xs: 9px;
+    --sp-sm: 4px;
+    --sp-md: 9px;
+    --sp-lg: 12px;
+    --navbar-h: 42px;
+    --kanban-w: 188px;
+    --kanban-gap: 8px;
+    --icon-size: 14px;
+    --btn-pad: 6px 12px;
 }
 
 body.dark-theme {
@@ -74,6 +88,7 @@ body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
     transition: background-color 0.3s, color 0.3s;
+    font-size: var(--font-base) !important;
 }
 
 main {
@@ -87,18 +102,30 @@ main {
 .nav-wrapper {
     background-color: var(--navbar-bg) !important;
     transition: background-color 0.3s;
+    height: var(--navbar-h) !important;
+    line-height: var(--navbar-h) !important;
 }
 
 .nav-wrapper .brand-logo {
     color: var(--navbar-text) !important;
+    font-size: 1rem !important;
+    height: var(--navbar-h) !important;
+    line-height: var(--navbar-h) !important;
 }
 
 .nav-wrapper .sidenav-trigger {
     color: var(--navbar-text) !important;
+    height: var(--navbar-h) !important;
+    line-height: var(--navbar-h) !important;
 }
 
 .nav-wrapper ul a {
     color: var(--navbar-text) !important;
+    font-size: var(--font-sm) !important;
+}
+
+.nav-wrapper ul a i {
+    font-size: var(--icon-size) !important;
 }
 
 .nav-wrapper ul.right li {
@@ -110,33 +137,27 @@ main {
    Theme Toggle Styles
    ============================================ */
 .theme-toggle-container {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 0;
-    height: 60px;
-    
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    height: 100%;
 }
 
 .theme-toggle-container-mobile {
     display: flex;
     align-items: center;
-    padding: 0 0;
+    padding: 10px 20px;
 }
 
 /* Pill-shaped container for theme switch */
 .theme-switch-wrapper {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 0px 12px;
+    gap: 6px;
+    padding: 3px 10px;
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50px;
-    background-color: rgba(0, 0, 0, );
-
-
-    padding-bottom: 3px;
-    height: 35px;
+    background-color: rgba(0, 0, 0, 0.1);
 }
 
 body.dark-theme .theme-switch-wrapper {
@@ -146,8 +167,7 @@ body.dark-theme .theme-switch-wrapper {
 
 /* Theme icon - sun in dark mode, moon in light mode */
 .theme-icon {
-    margin-top: 2px;
-    font-size: 1rem;
+    font-size: var(--icon-size) !important;
     color: #ffffff;
 }
 
@@ -160,6 +180,10 @@ body:not(.dark-theme) .theme-icon {
 }
 
 /* Materialize switch override */
+.switch {
+    transform: scale(0.8);
+}
+
 .switch label input[type="checkbox"]:checked + span:not(.lever)::before {
     background-color: var(--input-focus);
 }
@@ -182,7 +206,7 @@ body:not(.dark-theme) .theme-icon {
 
 .sidenav .user-view {
     background-color: var(--navbar-bg) !important;
-    padding: 20px 20px 10px !important;
+    padding: 15px 20px 8px !important;
 }
 
 .sidenav .user-view .background #sidenav-theme-bg {
@@ -200,12 +224,13 @@ body:not(.dark-theme) .theme-icon {
 
 .sidenav .user-view .name {
     color: var(--sidenav-text) !important;
-    font-size: 1.1rem;
-    margin-top: 10px;
+    font-size: var(--font-sm) !important;
+    margin-top: 8px;
 }
 
 .sidenav li a {
     color: var(--sidenav-text) !important;
+    font-size: var(--font-sm) !important;
 }
 
 .sidenav .divider {
@@ -218,15 +243,23 @@ body:not(.dark-theme) .theme-icon {
 .tabs {
     background-color: var(--tab-bg) !important;
     transition: background-color 0.3s;
+    height: 36px !important;
 }
 
 .tabs .tab {
     text-transform: none !important;
+    height: 36px !important;
+    line-height: 36px !important;
 }
 
 .tabs .tab a {
     color: var(--tab-text) !important;
-    font-size: 1rem;
+    font-size: var(--font-sm) !important;
+    padding: 0 12px !important;
+}
+
+.tabs .tab a i {
+    font-size: var(--icon-size) !important;
 }
 
 .tabs .tab a:hover,
@@ -236,6 +269,7 @@ body:not(.dark-theme) .theme-icon {
 
 .tabs .indicator {
     background-color: var(--navbar-bg) !important;
+    height: 3px !important;
 }
 
 /* ============================================
@@ -254,18 +288,20 @@ div.card,
 div.card .card-content,
 .card-content {
     box-shadow: none !important;
-    padding: 16px !important;
+    padding: var(--sp-md) !important;
 }
 
 .card .card-content .card-title,
 div.card .card-content .card-title,
 .card .card-title {
     color: var(--text-primary) !important;
+    font-size: var(--font-sm) !important;
 }
 
 .card .card-content p,
 div.card .card-content p {
     color: var(--text-secondary) !important;
+    font-size: var(--font-xs) !important;
 }
 
 .card-panel,
@@ -274,7 +310,7 @@ div.card-panel,
     background-color: var(--filter-panel-bg) !important;
     color: var(--text-primary) !important;
     transition: background-color 0.3s;
-    padding: 12px !important;
+    padding: var(--sp-sm) !important;
 }
 
 /* ============================================
@@ -284,10 +320,10 @@ div.card-panel,
 div.filter-row,
 #filter-rows-container .filter-row {
     display: flex !important;
-    gap: 6px !important;
+    gap: var(--sp-sm) !important;
     align-items: flex-end !important;
-    margin-bottom: 6px !important;
-    padding-bottom: 6px !important;
+    margin-bottom: var(--sp-sm) !important;
+    padding-bottom: var(--sp-sm) !important;
     border-bottom: 1px solid var(--divider-color) !important;
 }
 
@@ -299,7 +335,7 @@ div.filter-row,
 .filter-row .input-field,
 div.filter-row .input-field {
     margin: 0 !important;
-    min-width: 100px !important;
+    min-width: 80px !important;
 }
 
 /* Hide operator select from first filter row */
@@ -317,7 +353,7 @@ div.filter-row:first-child .operator-select {
     overflow: hidden !important;
 }
 
-/* Dropdown width matches select field */
+/* Dropdown width matches select field width */
 .filter-row .dropdown-content {
     width: 100% !important;
     min-width: 100% !important;
@@ -331,20 +367,20 @@ div.filter-row:first-child .operator-select {
 .kanban-board,
 div#kanban-board {
     display: flex !important;
-    gap: 10px !important;
+    gap: var(--kanban-gap) !important;
     overflow-x: auto !important;
-    padding-bottom: 10px !important;
-    min-height: 400px !important;
+    padding-bottom: var(--sp-sm) !important;
+    min-height: 300px !important;
 }
 
 .kanban-column,
 div.kanban-column {
-    flex: 0 0 250px !important;
+    flex: 0 0 var(--kanban-w) !important;
     background-color: var(--kanban-col-bg) !important;
-    border-radius: 8px !important;
+    border-radius: 6px !important;
     display: flex !important;
     flex-direction: column !important;
-    max-height: calc(100vh - 250px) !important;
+    max-height: calc(100vh - 200px) !important;
     transition: background-color 0.3s !important;
 }
 
@@ -353,25 +389,30 @@ div.kanban-column-header {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    padding: 8px 12px !important;
+    padding: var(--sp-sm) var(--sp-md) !important;
     border-bottom: 1px solid var(--divider-color) !important;
     background-color: var(--kanban-col-header-bg) !important;
-    border-radius: 8px 8px 0 0 !important;
+    border-radius: 6px 6px 0 0 !important;
     transition: background-color 0.3s !important;
 }
 
 .kanban-column-header h6,
 div.kanban-column-header h6 {
     color: var(--text-primary) !important;
-    font-size: 0.9rem !important;
+    font-size: var(--font-xs) !important;
+}
+
+.kanban-column-header .badge {
+    font-size: var(--font-xs) !important;
+    padding: 2px 6px !important;
 }
 
 .kanban-column-content,
 div.kanban-column-content {
     flex: 1 !important;
-    padding: 8px !important;
+    padding: var(--sp-sm) !important;
     overflow-y: auto !important;
-    min-height: 80px !important;
+    min-height: 60px !important;
 }
 
 .kanban-column-dragover {
@@ -384,16 +425,16 @@ div.kanban-card,
 li.kanban-card {
     background-color: var(--card-bg) !important;
     border: 1px solid var(--card-border) !important;
-    border-radius: 6px !important;
-    padding: 8px !important;
-    margin-bottom: 8px !important;
+    border-radius: 4px !important;
+    padding: var(--sp-sm) !important;
+    margin-bottom: var(--sp-sm) !important;
     cursor: grab !important;
     transition: box-shadow 0.2s, transform 0.2s, background-color 0.3s, border-color 0.3s !important;
 }
 
 .kanban-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+    transform: translateY(-1px) !important;
 }
 
 .kanban-card:active {
@@ -402,22 +443,22 @@ li.kanban-card {
 
 .kanban-card-dragging {
     opacity: 0.5 !important;
-    transform: rotate(3deg) !important;
+    transform: rotate(2deg) !important;
 }
 
 .kanban-card-title,
 div.kanban-card-title {
     font-weight: 600 !important;
-    font-size: 0.9rem !important;
-    margin-bottom: 4px !important;
+    font-size: var(--font-xs) !important;
+    margin-bottom: 2px !important;
     color: var(--text-primary) !important;
 }
 
 .kanban-card-desc,
 div.kanban-card-desc {
-    font-size: 0.8rem !important;
+    font-size: var(--font-xs) !important;
     color: var(--text-secondary) !important;
-    margin-bottom: 6px !important;
+    margin-bottom: var(--sp-sm) !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
@@ -429,7 +470,7 @@ div.kanban-card-desc {
     justify-content: space-between !important;
     align-items: center !important;
     flex-wrap: wrap !important;
-    gap: 4px !important;
+    gap: 2px !important;
 }
 
 .kanban-card-overdue,
@@ -439,10 +480,11 @@ div.kanban-card-desc {
 }
 
 .kanban-card .badge,
+.kanban-card .chip,
 div.kanban-card .badge {
-    font-size: 0.7rem !important;
-    padding: 2px 6px !important;
-    border-radius: 12px !important;
+    font-size: var(--font-xs) !important;
+    padding: 1px 4px !important;
+    border-radius: 8px !important;
 }
 
 /* Completed task styling */
@@ -459,8 +501,8 @@ div.kanban-card .badge {
    ============================================ */
 .task-details-row {
     display: flex;
-    margin-bottom: 8px;
-    padding: 6px 0;
+    margin-bottom: var(--sp-sm);
+    padding: var(--sp-sm) 0;
     border-bottom: 1px solid var(--divider-color);
 }
 
@@ -470,14 +512,14 @@ div.kanban-card .badge {
 
 .task-details-label {
     font-weight: 600;
-    flex: 0 0 120px;
-    font-size: 0.9rem;
+    flex: 0 0 100px;
+    font-size: var(--font-xs) !important;
     color: var(--text-secondary) !important;
 }
 
 .task-details-value {
     flex: 1;
-    font-size: 0.9rem;
+    font-size: var(--font-xs) !important;
     color: var(--text-primary) !important;
 }
 
@@ -493,6 +535,8 @@ div.kanban-card .badge {
     background-color: var(--collection-item-bg) !important;
     color: var(--text-primary) !important;
     border-bottom: 1px solid var(--divider-color) !important;
+    font-size: var(--font-xs) !important;
+    padding: 8px 12px !important;
 }
 
 .collection .collection-item.active {
@@ -506,6 +550,7 @@ div.kanban-card .badge {
 .input-field input[type="text"],
 .input-field textarea {
     color: var(--text-primary) !important;
+    font-size: var(--font-sm) !important;
 }
 
 .input-field input[type="text"]:focus,
@@ -521,10 +566,15 @@ div.kanban-card .badge {
     color: var(--input-focus) !important;
 }
 
+.input-field label {
+    font-size: var(--font-xs) !important;
+}
+
 /* Date input styling for dark theme */
 .input-field input[type="date"] {
     color: var(--date-input-text) !important;
     -webkit-text-fill-color: var(--date-input-text) !important;
+    font-size: var(--font-sm) !important;
 }
 
 .input-field input[type="date"]::-webkit-calendar-picker-indicator {
@@ -546,6 +596,7 @@ body.dark-theme .input-field input[type="date"]::-webkit-calendar-picker-indicat
     appearance: none;
     background-image: none;
     color: var(--select-text);
+    font-size: var(--font-sm) !important;
 }
 
 .input-field .select-wrapper {
@@ -554,6 +605,7 @@ body.dark-theme .input-field input[type="date"]::-webkit-calendar-picker-indicat
 
 .input-field .select-wrapper .select-dropdown {
     color: var(--select-text) !important;
+    font-size: var(--font-sm) !important;
 }
 
 /* Style the Materialize caret (SVG uses fill, not color) */
@@ -578,21 +630,24 @@ body.dark-theme .input-field .select-wrapper span.caret {
     left: 0 !important;
     width: auto !important;
     min-width: max-content;
-    max-width: 300px;
-    max-height: 300px !important;
+    max-width: 250px;
+    max-height: 200px !important;
     z-index: 9999 !important;
     transform: none !important;
 }
 
-/* Ensure select wrapper positions dropdown correctly */
-.input-field .select-wrapper {
-    position: relative;
-    overflow: visible;
+.dropdown-content li {
+    font-size: var(--font-sm) !important;
+    min-height: 32px !important;
+    line-height: 32px !important;
 }
 
 .dropdown-content li > a,
 .dropdown-content li > span {
     color: var(--select-text) !important;
+    font-size: var(--font-sm) !important;
+    padding: 0 12px !important;
+    line-height: 32px !important;
 }
 
 .dropdown-content li:hover {
@@ -608,12 +663,6 @@ body.dark-theme .dropdown-content {
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* Ensure select wrapper positions dropdown correctly */
-.input-field .select-wrapper {
-    position: relative;
-    display: block;
-}
-
 /* Hide duplicate native select arrow */
 .input-field select {
     -webkit-appearance: none;
@@ -624,9 +673,6 @@ body.dark-theme .dropdown-content {
 /* ============================================
    Modal Styles
    ============================================ */
-.modal .modal-footer a {
-    color: var(--text-primary) !important;
-}
 .modal {
     background-color: var(--card-bg) !important;
     border-radius: 8px;
@@ -635,30 +681,42 @@ body.dark-theme .dropdown-content {
 
 .modal .modal-content {
     overflow: visible !important;
+    padding: var(--sp-md) !important;
 }
 
 .modal .modal-content h5 {
     color: var(--text-primary) !important;
+    font-size: var(--font-sm) !important;
+    margin-bottom: var(--sp-sm) !important;
+}
+
+.modal .modal-content h5 i {
+    font-size: var(--icon-size) !important;
 }
 
 .modal .modal-content p {
     color: var(--text-secondary) !important;
+    font-size: var(--font-xs) !important;
 }
 
-.modal .modal-footer,
-div.modal .modal-footer {
+.modal .modal-footer {
     background-color: var(--bg-secondary) !important;
     border-radius: 0 0 8px 8px !important;
     border-top: 1px solid var(--card-border) !important;
     display: flex !important;
     justify-content: flex-end !important;
-    gap: 10px;
-    padding: 8px 16px 16px 16px !important;
+    gap: 8px;
+    padding: var(--sp-sm) var(--sp-md) !important;
     height: auto !important;
     position: absolute !important;
     bottom: 0 !important;
     right: 0 !important;
     width: 100% !important;
+}
+
+.modal .modal-footer a {
+    color: var(--text-primary) !important;
+    font-size: var(--font-xs) !important;
 }
 
 .modal .modal-footer .btn,
@@ -669,6 +727,25 @@ div.modal .modal-footer .btn-flat {
 }
 
 /* ============================================
+   Button Styles
+   ============================================ */
+.btn,
+.btn-small,
+.btn-floating {
+    font-size: var(--font-xs) !important;
+}
+
+.btn i,
+.btn-small i,
+.btn-floating i {
+    font-size: var(--icon-size) !important;
+}
+
+.btn-flat {
+    padding: 0 var(--sp-sm) !important;
+}
+
+/* ============================================
    Utility Classes
    ============================================ */
 .w-100 {
@@ -676,27 +753,27 @@ div.modal .modal-footer .btn-flat {
 }
 
 .mt-3 {
-    margin-top: 1.5rem !important;
+    margin-top: var(--sp-lg) !important;
 }
 
 .mb-3 {
-    margin-bottom: 1.5rem !important;
+    margin-bottom: var(--sp-lg) !important;
 }
 
 .mb-2 {
-    margin-bottom: 1rem !important;
+    margin-bottom: var(--sp-md) !important;
 }
 
 .me-2 {
-    margin-right: 0.75rem !important;
+    margin-right: var(--sp-sm) !important;
 }
 
 .ms-2 {
-    margin-left: 0.75rem !important;
+    margin-left: var(--sp-sm) !important;
 }
 
 .pt-3 {
-    padding-top: 1.5rem !important;
+    padding-top: var(--sp-lg) !important;
 }
 
 .d-flex {
@@ -735,50 +812,25 @@ div.modal .modal-footer .btn-flat {
    Badge/Chip Colors for Priorities
    ============================================ */
 .badge-urgente,
-.chip-urgente {
-    background-color: #f44336 !important;
-    color: #ffffff !important;
-}
-
+.chip-urgente,
 .badge-importante,
-.chip-importante {
-    background-color: #ff9800 !important;
-    color: #000000 !important;
-}
-
+.chip-importante,
 .badge-deseable,
-.chip-deseable {
-    background-color: #2196f3 !important;
-    color: #ffffff !important;
-}
-
+.chip-deseable,
 .badge-puede-esperar,
 .chip-puede-esperar {
-    background-color: #4caf50 !important;
-    color: #ffffff !important;
+    font-size: var(--font-xs) !important;
+    padding: 2px 6px !important;
 }
 
 /* Status badges */
-.badge-backlog {
-    background-color: #9e9e9e !important;
-}
-
-.badge-todo {
-    background-color: #2196f3 !important;
-}
-
-.badge-in-progress {
-    background-color: #ff9800 !important;
-    color: #000000 !important;
-}
-
-.badge-review {
-    background-color: #9c27b0 !important;
-    color: #ffffff !important;
-}
-
+.badge-backlog,
+.badge-todo,
+.badge-in-progress,
+.badge-review,
 .badge-done {
-    background-color: #4caf50 !important;
+    font-size: var(--font-xs) !important;
+    padding: 2px 6px !important;
 }
 
 /* ============================================
@@ -786,11 +838,11 @@ div.modal .modal-footer .btn-flat {
    ============================================ */
 #filters-panel {
     animation: slideDown 0.3s ease;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-10px); }
+    from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
@@ -798,20 +850,45 @@ div.modal .modal-footer .btn-flat {
    Scrollbar Styling
    ============================================ */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
     background: var(--bg-secondary);
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
     background: var(--text-secondary);
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--text-primary);
+}
+
+/* ============================================
+   Materialize Component Overrides
+   ============================================ */
+.chip {
+    font-size: var(--font-xs) !important;
+    height: 24px !important;
+    line-height: 24px !important;
+    padding: 0 8px !important;
+}
+
+.collection .collection-item.avatar .circle {
+    width: 32px !important;
+    height: 32px !important;
+}
+
+.modal .modal-footer {
+    height: auto !important;
+    min-height: 48px !important;
+}
+
+/* Navbar settings button */
+#settings-btn i {
+    font-size: var(--icon-size) !important;
 }
