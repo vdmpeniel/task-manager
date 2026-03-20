@@ -544,6 +544,9 @@ body.dark-theme .dropdown-content {
 /* ============================================
    Modal Styles
    ============================================ */
+.modal .modal-footer a {
+    color: var(--text-primary) !important;
+}
 .modal {
     background-color: var(--card-bg) !important;
     border-radius: 8px;
