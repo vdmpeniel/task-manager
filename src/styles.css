@@ -568,6 +568,9 @@ body.dark-theme .dropdown-content {
 .modal .modal-footer {
     background-color: var(--bg-secondary) !important;
     border-radius: 0 0 8px 8px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
 }
 
 /* ============================================
