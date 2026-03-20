@@ -162,7 +162,7 @@
     </main>
 
     <!-- Category Modal -->
-    <div id="category-modal" class="modal">
+    <div id="category-modal" class="modal modal-fixed-footer">
         <div class="modal-content">
             <h5 id="category-modal-title">
                 <i class="fa-solid fa-folder-plus me-2"></i>Agregar Categoría
@@ -172,10 +172,15 @@
                     <input type="text" id="category-name" required>
                     <label for="category-name">Nombre</label>
                 </div>
-                <button type="submit" class="btn waves-effect waves-light blue">
-                    <i class="fa-solid fa-save me-2"></i>Guardar
-                </button>
+                <div class="modal-footer">
+                    <button type="submit" class="btn waves-effect waves-light blue">
+                        <i class="fa-solid fa-save me-2"></i>Guardar
+                    </button>
+                </div>
             </form>
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-close waves-effect waves-green btn-flat">Cancelar</a>
         </div>
     </div>
 
