@@ -572,6 +572,7 @@ body.dark-theme .dropdown-content {
     justify-content: flex-end !important;
     gap: 10px;
     padding: 10px 24px 16px !important;
+    padding-bottom: 20px !important;
 }
 
 /* ============================================
