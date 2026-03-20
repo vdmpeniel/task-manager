@@ -76,20 +76,6 @@ export class TaskManagerApp {
             StorageManager.savePriorities(this.priorities);
         }
     }
-
-    positionDropdowns() {
-        const dropdowns = document.querySelectorAll('.dropdown-content.active');
-        dropdowns.forEach(dropdown => {
-            const select = dropdown.previousElementSibling;
-            if (select && select.tagName === 'SELECT') {
-                const rect = select.getBoundingClientRect();
-                dropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
-                dropdown.style.left = `${rect.left}px`;
-                dropdown.style.width = `${rect.width}px`;
-                dropdown.style.minWidth = `${rect.width}px`;
-            }
-        });
-    }
     
     bindEvents() {
         // Theme toggles
@@ -119,13 +105,6 @@ export class TaskManagerApp {
         }
         
         document.getElementById('factory-reset-confirm-btn').addEventListener('click', () => this.factoryReset());
-        
-        // Position dropdowns when shown
-        document.addEventListener('DOMNodeInserted', (e) => {
-            if (e.target.classList && e.target.classList.contains('dropdown-content')) {
-                setTimeout(() => this.positionDropdowns(), 0);
-            }
-        });
         
         // Category buttons
         document.getElementById('add-category-btn').addEventListener('click', () => this.openCategoryModal());
