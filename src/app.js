@@ -86,6 +86,7 @@ export class TaskManagerApp {
                 dropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
                 dropdown.style.left = `${rect.left}px`;
                 dropdown.style.width = `${rect.width}px`;
+                dropdown.style.minWidth = `${rect.width}px`;
             }
         });
     }

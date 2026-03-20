@@ -495,6 +495,19 @@ body.dark-theme .input-field .select-wrapper span.caret {
     transform: none !important;
     top: auto !important;
     bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    min-width: 100%;
+}
+
+/* Ensure select wrapper doesn't cause reflow */
+.input-field .select-wrapper {
+    position: relative;
+    overflow: visible;
+}
+
+.input-field .select-wrapper input {
+    display: block;
 }
 
 .dropdown-content li > a,
@@ -534,6 +547,10 @@ body.dark-theme .dropdown-content {
 .modal {
     background-color: var(--card-bg) !important;
     border-radius: 8px;
+}
+
+.modal .modal-content {
+    overflow: visible !important;
 }
 
 .modal .modal-content h5 {
