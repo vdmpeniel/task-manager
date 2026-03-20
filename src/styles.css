@@ -112,42 +112,56 @@ main {
 .theme-toggle-container {
     display: flex;
     align-items: center;
-    gap: 8px;
     padding: 0 10px;
 }
 
 .theme-toggle-container-mobile {
     display: flex;
     align-items: center;
-    gap: 8px;
     padding: 10px 20px;
 }
 
-.theme-icon-light {
-    color: #fbc02d;
-    font-size: 1.2rem;
+/* Pill-shaped container for theme switch */
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    background-color: rgba(0, 0, 0, 0.1);
 }
 
-.theme-icon-dark {
-    color: #7986cb;
-    font-size: 1.2rem;
+body.dark-theme .theme-switch-wrapper {
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
-body.dark-theme .theme-icon-light {
-    color: #9e9e9e;
+/* Theme icon - sun in dark mode, moon in light mode */
+.theme-icon {
+    font-size: 1rem;
 }
 
-body.dark-theme .theme-icon-dark {
-    color: #7986cb;
+body.dark-theme .theme-icon {
+    color: #fbc02d !important;
 }
 
-body:not(.dark-theme) .theme-icon-dark {
-    color: #9e9e9e;
+body:not(.dark-theme) .theme-icon {
+    color: #7986cb !important;
 }
 
 /* Materialize switch override */
 .switch label input[type="checkbox"]:checked + span:not(.lever)::before {
     background-color: var(--input-focus);
+}
+
+/* Adjust switch inside pill */
+.theme-switch-wrapper .switch {
+    margin: 0;
+}
+
+.theme-switch-wrapper .lever {
+    margin: 0;
 }
 
 /* ============================================
